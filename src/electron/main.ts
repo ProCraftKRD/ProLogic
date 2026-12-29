@@ -111,7 +111,7 @@ if (!gotTheLock) {
       height: 900,
       minWidth: 500,
       minHeight: 400,
-      title: 'ProLogic v1.0.0 - Digital Logic Simulator',
+      title: 'ProLogic v1.1.0 - Digital Logic Simulator',
       icon: iconPath,
       backgroundColor: '#161922',
       frame: false,

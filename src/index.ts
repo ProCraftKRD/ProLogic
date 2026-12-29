@@ -12,4 +12,5 @@ export * from './simulation/templates';
 export * from './simulation/registry';
 export * from './io/parser';
 export * from './io/compression';
+export * from './simulation/analysis';
 

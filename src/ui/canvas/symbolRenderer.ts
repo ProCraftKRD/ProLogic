@@ -271,9 +271,27 @@ export class SymbolRenderer {
 
     const svgContent = `
       <g class="lightbulb-component ${isOn ? 'bulb-on' : 'bulb-off'}">
-        <line class="bulb-lead" x1="0" y1="25" x2="15" y2="25" stroke-width="2" />
-        <circle class="bulb-circle" cx="28" cy="25" r="14" stroke-width="2" />
-        <path class="bulb-filament" d="M 23 23 Q 28 17 33 23" fill="none" stroke-width="1.5" />
+        <!-- Lead connection wire from input jack -->
+        <line class="bulb-lead" x1="0" y1="25" x2="8" y2="25" stroke-width="2" />
+        
+        <!-- Metal screw base & contact foot -->
+        <path class="bulb-base-foot" d="M 8 23 C 6.5 23 6.5 27 8 27 Z" />
+        <rect class="bulb-base-shell" x="8.5" y="19" width="8.5" height="12" rx="1.5" />
+        <line class="bulb-base-thread" x1="11.5" y1="20" x2="11.5" y2="30" stroke-width="1" stroke-linecap="round" />
+        <line class="bulb-base-thread" x1="14.5" y1="20" x2="14.5" y2="30" stroke-width="1" stroke-linecap="round" />
+
+        <!-- Realistic pear-shaped glass envelope (classes bulb-glass and bulb-circle for full CSS/test compatibility) -->
+        <path class="bulb-glass bulb-circle" d="M 17 21 C 22 17 25 10 32 10 C 40.5 10 47 16.7 47 25 C 47 33.3 40.5 40 32 40 C 25 40 22 33 17 29 Z" stroke-width="2" />
+
+        <!-- Internal mount & support leads -->
+        <path class="bulb-stem" d="M 17 23 L 23 23 L 23 27 L 17 27" />
+        <path class="bulb-support" d="M 23 23.5 L 28 21.5 M 23 26.5 L 28 28.5" stroke-width="1.2" stroke-linecap="round" fill="none" />
+
+        <!-- Incandescent tungsten filament coil -->
+        <path class="bulb-filament" d="M 28 21.5 C 34 20, 36.5 23.5, 33 25 C 36.5 26.5, 34 30, 28 28.5" fill="none" stroke-width="1.6" stroke-linecap="round" />
+
+        <!-- Glossy reflection sheen -->
+        <path class="bulb-highlight" d="M 27 13.5 C 33 13, 39 16, 42 20.5" fill="none" stroke-width="1.4" stroke-linecap="round" />
       </g>
     `;
     return { width, height, svgContent, jacks };

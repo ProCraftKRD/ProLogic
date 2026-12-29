@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ProLogic v1.0.0 - Digital Logic Simulator</title>
+  <title>ProLogic v1.1.0 - Digital Logic Simulator</title>
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body class="theme-dark">
@@ -14,7 +14,7 @@
       <div class="titlebar-brand" id="brand-header" title="ProLogic - Click to view About" style="cursor: pointer;">
         <img src="assets/logo-dark.png" class="titlebar-logo-icon" width="20" height="20" alt="ProLogic Logo" />
         <span class="titlebar-title-text">ProLogic</span>
-        <span class="titlebar-version-pill">v1.0.0</span>
+        <span class="titlebar-version-pill">v1.1.0</span>
       </div>
 
       <div class="titlebar-separator"></div>
@@ -158,6 +158,20 @@
           <option value="Tri-State Bus">Tri-State Bus</option>
         </select>
       </div>
+    </div>
+
+    <div class="commandbar-divider"></div>
+
+    <!-- Group: Analysis & Tools -->
+    <div class="commandbar-group" title="Analysis & Tools">
+      <button id="btn-truth-table" class="fluent-btn" title="Truth Table Generator (Ctrl+Shift+T)">
+        <svg width="13" height="13" viewBox="0 0 512 512" fill="currentColor"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm224 64V224H64V96H288zm64 0H448V224H352V96zM64 288H288V416H64V288zm288 128V288H448V416H352z"/></svg>
+        <span class="btn-label-text">Truth Table</span>
+      </button>
+      <button id="btn-math-logic" class="fluent-btn" title="Boolean Math Workbench (Ctrl+Shift+M)">
+        <svg width="13" height="13" viewBox="0 0 512 512" fill="currentColor"><path d="M256 0c-35.3 0-64 28.7-64 64v32H128c-35.3 0-64 28.7-64 64v32H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h32v32c0 35.3 28.7 64 64 64h64v32c0 35.3 28.7 64 64 64s64-28.7 64-64V416h64c35.3 0 64-28.7 64-64V320h32c17.7 0 32-14.3 32-32s-14.3-32-32-32H448V224c0-35.3-28.7-64-64-64H320V64c0-35.3-28.7-64-64-64zM192 192a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"/></svg>
+        <span class="btn-label-text">Math Logic</span>
+      </button>
     </div>
 
     <!-- Group 6: Right Side Actions & Overflow Menu -->
@@ -725,6 +739,228 @@
     </div>
   </div>
 
+  <!-- Truth Table Generator Modal Dialog -->
+  <div id="modal-truth-table" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog fluent-modal-dialog truth-table-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm224 64V224H64V96H288zm64 0H448V224H352V96zM64 288H288V416H64V288zm288 128V288H448V416H352z"/>
+          </svg>
+          <span>Truth Table Generator</span>
+        </div>
+        <button id="btn-truth-table-close" class="modal-close-btn" title="Close (Esc)" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 384 512" fill="currentColor"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+        </button>
+      </div>
+
+      <!-- Toolbar inside modal -->
+      <div class="modal-subtoolbar">
+        <div class="modal-subtoolbar-left">
+          <button id="btn-tt-refresh" class="fluent-btn fluent-btn-compact" title="Recompute Truth Table from current canvas">
+            <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button id="btn-tt-scope" class="fluent-btn fluent-btn-compact tt-scope-btn" title="Toggle scope between Selected Logic and Entire Workspace">
+            <span class="scope-icon">🎯</span>
+            <span id="tt-scope-label">Scope: Entire Workspace</span>
+          </button>
+          <div class="modal-subtoolbar-divider"></div>
+          <button id="btn-tt-open-formula" class="fluent-btn fluent-btn-compact tt-formula-btn" title="View and copy Boolean logic formulas">
+            <span style="font-size: 12px;">📐</span>
+            <span>Logic Formula</span>
+          </button>
+          <div class="modal-subtoolbar-divider"></div>
+          <button id="btn-tt-copy-md" class="fluent-btn fluent-btn-compact" title="Copy Markdown table to clipboard">
+            <svg width="12" height="12" viewBox="0 0 448 512" fill="currentColor"><path d="M208 0H332.1c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9V336c0 26.5-21.5 48-48 48H208c-26.5 0-48-21.5-48-48V48c0-26.5 21.5-48 48-48zM48 128h80v64H64V448H256V416h64v48c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V176c0-26.5 21.5-48 48-48z"/></svg>
+            <span>Copy Markdown</span>
+          </button>
+          <button id="btn-tt-copy-csv" class="fluent-btn fluent-btn-compact" title="Copy CSV to clipboard">
+            <svg width="12" height="12" viewBox="0 0 384 512" fill="currentColor"><path d="M0 64C0 28.7 28.7 0 64 0H224V128c0 17.7 14.3 32 32 32H384V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V64zm384 64H256V0L384 128z"/></svg>
+            <span>Copy CSV</span>
+          </button>
+          <button id="btn-tt-copy-latex" class="fluent-btn fluent-btn-compact" title="Copy LaTeX tabular code to clipboard">
+            <svg width="12" height="12" viewBox="0 0 384 512" fill="currentColor"><path d="M384 320c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V64C0 28.7 28.7 0 64 0H320c35.3 0 64 28.7 64 64V320zM64 48c-8.8 0-16 7.2-16 16V320c0 8.8 7.2 16 16 16H320c8.8 0 16-7.2 16-16V64c0-8.8-7.2-16-16-16H64z"/></svg>
+            <span>Copy LaTeX</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Table Container with Scrollable Viewport & Empty State -->
+      <div class="modal-body truth-table-modal-body">
+        <div id="tt-empty-state" class="tt-empty-state" style="display: none;">
+          <svg width="48" height="48" viewBox="0 0 512 512" fill="currentColor" class="tt-empty-icon">
+            <path d="M448 96V224H288V96H448zm0 192V416H288V288H448zM224 224H64V96H224V224zM64 288H224V416H64V288zM64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64z"/>
+          </svg>
+          <div class="tt-empty-title">No Input or Output Terminals Detected</div>
+          <div class="tt-empty-desc">
+            Place input controls (e.g. <strong>Toggle Switches</strong>, <strong>Push Buttons</strong>) and output monitors (e.g. <strong>Light Bulbs</strong>, <strong>Hex Display</strong>) connected through logic gates onto the canvas, then click Refresh.
+          </div>
+        </div>
+
+        <div id="tt-table-container" class="truth-table-scroll-container">
+          <!-- Dynamically populated <table> -->
+        </div>
+      </div>
+
+      <!-- Modal Footer: Status / Info Bar -->
+      <div class="modal-footer truth-table-footer">
+        <div id="tt-status-bar" class="tt-status-bar">
+          <span id="tt-status-inputs" class="tt-badge tt-badge-input">0 Inputs</span>
+          <span id="tt-status-outputs" class="tt-badge tt-badge-output">0 Outputs</span>
+          <span id="tt-status-rows" class="tt-badge tt-badge-rows">0 Rows (2⁰)</span>
+          <span id="tt-status-live" class="tt-status-live-indicator" style="display: none;">
+            <span class="live-pulse-dot"></span>
+            <span id="tt-live-text">Live row highlighted</span>
+          </span>
+        </div>
+        <button id="btn-tt-done" class="fluent-btn fluent-btn-accent">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Circuit Logic Formula Modal Dialog (Dedicated, Clear & Human-Readable) -->
+  <div id="modal-logic-formula" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog fluent-modal-dialog logic-formula-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="15" height="15" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 30.9c-5.9 7.1-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.5c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.5-15.5-19.9-22.1-30.9l-4.7-8.1C25.7 368.7 20.4 357.3 16 345.4c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-30.9c5.9-7.1 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.5 15.5 19.9 22.1 30.9l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/>
+          </svg>
+          <span>Circuit Logic Formula</span>
+        </div>
+        <button id="btn-formula-modal-close" class="modal-close-btn" title="Close (Esc)" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 384 512" fill="currentColor"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+        </button>
+      </div>
+
+      <!-- Toolbar inside formula modal -->
+      <div class="modal-subtoolbar">
+        <div class="modal-subtoolbar-left">
+          <button id="btn-formula-refresh" class="fluent-btn fluent-btn-compact" title="Recompute formula from current canvas">
+            <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button id="btn-formula-scope" class="fluent-btn fluent-btn-compact tt-scope-btn" title="Toggle scope between Selected Logic and Entire Workspace">
+            <span class="scope-icon">🎯</span>
+            <span id="formula-scope-label">Scope: Entire Workspace</span>
+          </button>
+        </div>
+        <div class="modal-subtoolbar-right">
+          <label for="formula-syntax-select" class="tt-syntax-label">Syntax:</label>
+          <select id="formula-syntax-select" class="fluent-select tt-syntax-select" title="Change formula notation syntax">
+            <option value="engineering" selected>Engineering Algebra</option>
+            <option value="c_bitwise">C Bitwise</option>
+            <option value="lexical_english">Lexical English</option>
+            <option value="prefix">Prefix Functional</option>
+            <option value="latex">LaTeX</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Modal Body: Prominent Clean Formula Viewer -->
+      <div class="modal-body logic-formula-modal-body">
+        <div class="formula-viewer-container">
+          <div class="formula-viewer-header">
+            <div class="formula-viewer-title-row">
+              <span class="formula-viewer-badge">Mathematical Logic</span>
+              <span class="formula-viewer-subtitle">Clean variables (A, B, C...) for outputs & gates</span>
+            </div>
+            <button id="btn-formula-copy-main" class="fluent-btn fluent-btn-compact fluent-btn-accent" title="Copy formulas to clipboard">
+              <svg width="11" height="11" viewBox="0 0 448 512" fill="currentColor"><path d="M208 0H332.1c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9V336c0 26.5-21.5 48-48 48H208c-26.5 0-48-21.5-48-48V48c0-26.5 21.5-48 48-48zM48 128h80v64H64V448H256V416h64v48c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V176c0-26.5 21.5-48 48-48z"/></svg>
+              <span>Copy Formula</span>
+            </button>
+          </div>
+          <div id="formula-viewer-content" class="formula-viewer-content">
+            <div class="formula-loading">Extracting circuit formulas...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button id="btn-formula-open-tt" class="fluent-btn" title="View corresponding Truth Table">
+          <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm224 64V224H64V96H288zm64 0H448V224H352V96zM64 288H288V416H64V288zm288 128V288H448V416H352z"/></svg>
+          <span>Open Truth Table</span>
+        </button>
+        <div style="flex: 1;"></div>
+        <button id="btn-formula-done" class="fluent-btn fluent-btn-accent">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boolean Mathematics Workbench Modal Dialog (Streamlined Student-First Ergonomics) -->
+  <div id="modal-boolean-math" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog fluent-modal-dialog boolean-math-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="16" height="16" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M256 0c-35.3 0-64 28.7-64 64v32H128c-35.3 0-64 28.7-64 64v32H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h32v32c0 35.3 28.7 64 64 64h64v32c0 35.3 28.7 64 64 64s64-28.7 64-64V416h64c35.3 0 64-28.7 64-64V320h32c17.7 0 32-14.3 32-32s-14.3-32-32-32H448V224c0-35.3-28.7-64-64-64H320V64c0-35.3-28.7-64-64-64zM192 192a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"/>
+          </svg>
+          <span>Boolean Mathematics Workbench</span>
+        </div>
+        <button id="btn-math-modal-close" class="modal-close-btn" title="Close (Esc)" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 384 512" fill="currentColor"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body boolean-math-modal-body">
+        <div id="math-section-forward" class="math-section active">
+          <div class="math-field-group">
+            <div class="math-field-header">
+              <label for="math-formula-input" class="math-field-label">Boolean Expression / System of Equations:</label>
+            </div>
+            <textarea id="math-formula-input" class="math-formula-textarea" rows="3" placeholder="e.g. Y = A * B + C'"></textarea>
+          </div>
+
+          <!-- Subtle Validation & Ready Indicator Row -->
+          <div class="math-status-row">
+            <div id="math-validation-indicator" class="math-validation-indicator status-empty">
+              <span class="math-status-icon">○</span>
+              <span class="math-status-text">Enter a Boolean formula to synthesize</span>
+            </div>
+          </div>
+
+          <!-- Educational Hint Card (Displayed when student makes a syntax error) -->
+          <div id="math-educational-hint" class="math-hint-box" style="display: none;">
+            <div class="math-hint-header">
+              <span class="math-hint-icon">💡</span>
+              <span class="math-hint-title">Educational Syntax Hint</span>
+            </div>
+            <div id="math-hint-content" class="math-hint-content">
+              <!-- Dynamically populated friendly hint -->
+            </div>
+          </div>
+
+          <!-- Synthesis Options -->
+          <div class="math-options-row">
+            <label class="math-checkbox-label">
+              <input type="checkbox" id="math-opt-annotate-gates" checked />
+              <span>Add step-by-step math notes to gates (Textbook style)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer boolean-math-modal-footer">
+        <div id="math-footer-forward" class="math-footer-action-group">
+          <button id="btn-math-cancel" class="fluent-btn">Cancel</button>
+          <div style="flex: 1;"></div>
+          <button id="btn-math-replace" class="fluent-btn fluent-btn-secondary" title="Replace the entire canvas with the new code">
+            <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor">
+              <path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H336c-17.7 0-32 14.3-32 32s14.3 32 32 32H464c17.7 0 32-14.3 32-32V64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 50.7L414.4 97.4c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM467.2 330.6c-5.9-16.7-24.1-25.4-40.8-19.5s-25.4 24.1-19.5 40.8c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0L125.7 352H176c17.7 0 32-14.3 32-32s-14.3-32-32-32H48c-17.7 0-32 14.3-32 32V448c0 17.7 14.3 32 32 32s32-14.3 32-32l0-50.7 17.6 17.3c87.5 87.5 229.3 87.5 316.8 0c24.4-24.6 42-53.3 52.8-84z"/>
+            </svg>
+            <span>Replace Entire Canvas</span>
+          </button>
+          <button id="btn-math-insert" class="fluent-btn fluent-btn-accent">
+            <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg>
+            <span>Insert into Canvas</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- About ProLogic Modal Dialog -->
   <div id="modal-about" class="modal-backdrop" style="display: none;">
     <div class="modal-dialog fluent-modal-dialog" style="width: 540px; max-width: 92vw;">
@@ -743,7 +979,7 @@
           </div>
           <div>
             <div class="about-app-name">ProLogic</div>
-            <div class="about-app-version">Version 1.0.0</div>
+            <div class="about-app-version">Version 1.1.0</div>
             <div class="about-app-desc">Digital Logic Simulator & Schematic CAD</div>
           </div>
         </div>
@@ -818,6 +1054,8 @@
             <div class="shortcut-item"><kbd>Ctrl+0</kbd> <span>Reset zoom</span></div>
             <div class="shortcut-item"><kbd>Ctrl+T</kbd> <span>Toggle theme</span></div>
             <div class="shortcut-item"><kbd>Ctrl+A</kbd> <span>Select all</span></div>
+            <div class="shortcut-item"><kbd>Ctrl+Shift+T</kbd> <span>Truth Table</span></div>
+            <div class="shortcut-item"><kbd>Ctrl+Shift+M</kbd> <span>Math Workbench</span></div>
           </div>
         </div>
       </div>

@@ -390,6 +390,53 @@ export class InteractionManager {
     if (this.onCircuitModified) this.onCircuitModified(`Delete Wire`);
   }
 
+  /**
+   * Nudges or moves all currently selected elements (nodes, components, labels, and wire waypoints).
+   * Returns true if any selected item was moved, or false if nothing was selected.
+   */
+  public moveSelected(dx: number, dy: number): boolean {
+    if (this.selectedUids.size === 0 && !this._selectedConnection) {
+      return false;
+    }
+
+    if (this.selectedUids.size > 0) {
+      for (const uid of this.selectedUids) {
+        const node = this._nodes.get(uid);
+        if (node) {
+          node.x += dx;
+          node.y += dy;
+        }
+      }
+      // Also shift waypoints of internal connections where both connected endpoints moved
+      for (const conn of this._engine.connections) {
+        if (this.selectedUids.has(conn.outputCircuit.uid) && this.selectedUids.has(conn.inputCircuit.uid)) {
+          if (conn.points && conn.points.length > 0) {
+            for (const pt of conn.points) {
+              pt.x += dx;
+              pt.y += dy;
+            }
+          }
+        }
+      }
+      this.render();
+      if (this.onCircuitModified) this.onCircuitModified('Move Component(s)');
+      return true;
+    }
+
+    if (this._selectedConnection && this._selectedConnection.points && this._selectedConnection.points.length > 0) {
+      for (const pt of this._selectedConnection.points) {
+        pt.x += dx;
+        pt.y += dy;
+      }
+      this.renderWires();
+      this.renderWaypoints();
+      if (this.onCircuitModified) this.onCircuitModified('Move Wire Waypoints');
+      return true;
+    }
+
+    return false;
+  }
+
   public deleteSelected(): void {
     let modified = false;
 
@@ -825,9 +872,10 @@ export class InteractionManager {
   }
 
   /**
-   * Automatically scales and centers all components and waypoints on the canvas within the current window bounds
+   * Automatically scales and centers components on the canvas within the current window bounds.
+   * If targetUidsOrComponents is provided, bounds and centers exclusively that subset of components.
    */
-  public zoomToFit(padding: number = 60): void {
+  public zoomToFit(padding: number = 60, targetUidsOrComponents?: (ICircuit | string)[]): void {
     if (this._nodes.size === 0) {
       this.panX = 50;
       this.panY = 50;
@@ -841,7 +889,19 @@ export class InteractionManager {
     let maxX = -Infinity;
     let maxY = -Infinity;
 
-    for (const [, node] of this._nodes) {
+    let filterSet: Set<string> | null = null;
+    if (targetUidsOrComponents && targetUidsOrComponents.length > 0) {
+      filterSet = new Set(
+        targetUidsOrComponents.map(item => typeof item === 'string' ? item : item.uid)
+      );
+    }
+
+    let matchedNodeCount = 0;
+    for (const [uid, node] of this._nodes) {
+      if (filterSet && !filterSet.has(uid)) {
+        continue;
+      }
+      matchedNodeCount++;
       const w = node.renderResult.width || 60;
       const h = node.renderResult.height || 40;
       minX = Math.min(minX, node.x);
@@ -850,8 +910,27 @@ export class InteractionManager {
       maxY = Math.max(maxY, node.y + h);
     }
 
+    // Fallback to all nodes if filtered nodes were not found
+    if (matchedNodeCount === 0) {
+      for (const [, node] of this._nodes) {
+        const w = node.renderResult.width || 60;
+        const h = node.renderResult.height || 40;
+        minX = Math.min(minX, node.x);
+        minY = Math.min(minY, node.y);
+        maxX = Math.max(maxX, node.x + w);
+        maxY = Math.max(maxY, node.y + h);
+      }
+    }
+
     // Include wire waypoints in bounding box
     for (const conn of this._engine.connections) {
+      if (filterSet) {
+        const outUid = conn.outputCircuit?.uid;
+        const inUid = conn.inputCircuit?.uid;
+        if (!outUid || !inUid || !filterSet.has(outUid) || !filterSet.has(inUid)) {
+          continue;
+        }
+      }
       if (conn.points) {
         for (const pt of conn.points) {
           minX = Math.min(minX, pt.x);
@@ -2008,6 +2087,23 @@ export class InteractionManager {
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         this.deleteSelected();
+      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const step = e.altKey ? 1 : (e.shiftKey ? Math.max(20, this._gridSize * 4) : this._gridSize);
+        let dx = 0;
+        let dy = 0;
+        if (e.key === 'ArrowUp') dy = -step;
+        if (e.key === 'ArrowDown') dy = step;
+        if (e.key === 'ArrowLeft') dx = -step;
+        if (e.key === 'ArrowRight') dx = step;
+
+        const moved = this.moveSelected(dx, dy);
+        if (!moved) {
+          // If nothing is selected, pan the canvas view
+          this.panBy(-dx, -dy);
+        }
+        return;
       }
       if ((e.shiftKey && (e.key === 'F' || e.key === 'f')) || ((e.ctrlKey || e.metaKey) && e.key === '9')) {
         e.preventDefault();

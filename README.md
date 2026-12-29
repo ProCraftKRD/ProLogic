@@ -1,239 +1,239 @@
-<p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="ProLogic - Digital Logic Simulator &amp; Schematic CAD">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/ProCraftKRD/ProLogic/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-750014?style=flat&labelColor=0f172a" alt="MIT License"></a>
-  <a href="#test-suite--quality-assurance"><img src="https://img.shields.io/badge/Tests-134%2F134%20Passing-28a745?style=flat&labelColor=0f172a" alt="134/134 Tests Passing"></a>
-  <a href="#modern--responsive-desktop-interface"><img src="https://img.shields.io/badge/Interface-Modern%20Desktop%20UI-38bdf8?style=flat&labelColor=0f172a" alt="Modern Desktop UI"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.3-3178c6?style=flat&labelColor=0f172a" alt="TypeScript"></a>
-  <a href="https://www.electronjs.org/"><img src="https://img.shields.io/badge/Electron-28.x-47848f?style=flat&labelColor=0f172a" alt="Electron"></a>
-  <a href="#universal-cad-interoperability"><img src="https://img.shields.io/badge/Formats-7%20Universal%20CADs-a78bfa?style=flat&labelColor=0f172a" alt="7 Universal CAD Formats"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/ProCraftKRD"><img src="https://img.shields.io/badge/GitHub-ProCraftKRD-181717?style=flat&logo=github&logoColor=white" alt="Mohammed Sabir on GitHub"></a>
-  &nbsp;&nbsp;
-  <a href="https://t.me/ProCraftKRD"><img src="https://img.shields.io/badge/Telegram-ProCraftKRD-26A5E4?style=flat&logo=telegram&logoColor=white" alt="Mohammed Sabir on Telegram"></a>
-</p>
+<img src="./assets/readme/hero.png" alt="ProLogic v1.1.0 — Digital Logic Simulator, Boolean Math Workbench & Universal Schematic CAD for Windows" width="100%" />
 
-<p align="center">
-  <a href="#overview">Overview</a> •
-  <a href="#workspace-showcase">Showcase</a> •
-  <a href="#core-features">Features</a> •
-  <a href="#system-architecture">Architecture</a> •
-  <a href="#supported-formats">Formats Matrix</a> •
-  <a href="#component-catalog">Components</a> •
-  <a href="#keyboard-shortcuts">Shortcuts</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#author--credits">Credits</a>
-</p>
+<br /><br />
+
+[![Download v1.1.0](https://img.shields.io/badge/Download-v1.1.0-00b4d8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/ProCraftKRD/ProLogic/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0f766e?style=for-the-badge)](https://github.com/ProCraftKRD/ProLogic/releases/latest)
+[![Tests](https://img.shields.io/badge/Tests-273%2F273%20Passing-15803d?style=for-the-badge)](tests/README.md)
+[![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
+
+<br />
+
+<a href="#core-capabilities">Capabilities</a> &nbsp;·&nbsp;
+<a href="#whats-new-in-v110">What's New</a> &nbsp;·&nbsp;
+<a href="#workspace-showcase">Showcase</a> &nbsp;·&nbsp;
+<a href="#truth-table-generator">Truth Tables</a> &nbsp;·&nbsp;
+<a href="#boolean-mathematics-workbench">Boolean Math</a> &nbsp;·&nbsp;
+<a href="#supported-formats">Formats</a> &nbsp;·&nbsp;
+<a href="#release-verification">Verification</a> &nbsp;·&nbsp;
+<a href="#getting-started">Build</a>
+
+</div>
 
 ---
 
-## Overview
+> [!NOTE]
+> **ProLogic** is an open-source, clean-room digital logic simulator and schematic CAD workstation for Windows, crafted by **Mohammed Sabir ([ProCraftKRD](https://github.com/ProCraftKRD))**. Built with TypeScript and Electron, it combines a deterministic **3-valued simulation core** (`0`, `1`, `Hi-Z`), universal multi-EDA interoperability across **7 schematic formats**, an automated **Truth Table Generator**, and a bidirectional **Boolean Mathematics Workbench**.
 
-**ProLogic** is an open-source, high-performance digital logic simulator and schematic CAD workstation engineered for modern circuit designers, educators, and engineers. Built with TypeScript and Electron, ProLogic combines a clean-room **3-valued simulation engine** (supporting `0`, `1`, and `Hi-Z`), an intuitive **interactive vector canvas**, comprehensive **Universal CAD Interoperability** across 7 industry schematic formats, and a full **Custom Integrated Circuit (IC) Lifecycle** designer.
+---
 
-Whether you are simulating basic logic gates, building complex synchronous state machines with flip-flops and clock accumulators, solving tri-state bus contentions, or migrating legacy circuits from Logicly, Logisim, Digital, or CircuitVerse, ProLogic delivers a fluid, deterministic, and publication-ready CAD environment.
+## Core Capabilities
+
+<div align="center">
+<img src="./assets/readme/features.png" alt="Truth Table Generator, Boolean Math Workbench, CAD Interop and Hardened Inno Setup 6" width="100%" />
+</div>
+
+<br />
+
+- **Discrete 3-Valued Simulation Engine:** Native **LOW** (`0`), **HIGH** (`1`), and **High-Impedance** (`Hi-Z`) modeling across all gates, flip-flops, and shared buses—with tri-state contention resolution and sub-cycle damping for cross-coupled latches and counters.
+- **Exhaustive Truth Table Generator (`Ctrl+Shift+T`):** Computes complete $2^N$ binary and $3^N$ ternary truth tables with selection-aware sub-network isolation, live canvas row highlighting, click-to-inject input vectors, and export to **Markdown**, **CSV**, **LaTeX**, **ASCII**, and **HTML**.
+- **Boolean Mathematics Workbench (`Ctrl+Shift+M`):** Bidirectional formula-to-schematic engine powered by an **Omni-Parser** supporting **Engineering**, **C Bitwise**, **Lexical English**, and **Prefix Functional** syntaxes (even mixed in one expression), multi-pass algebraic simplification, barycentric DAG layout, and progressive textbook gate notes.
+- **Circuit Logic Formula Viewer (`Ctrl+Shift+F`):** Extracts clean symbolic equations (`A`, `B`, `C...`) from any live circuit or selected sub-network with instant switching across all 4 human-readable syntaxes and **LaTeX**.
+- **Universal CAD Interoperability (7 Formats):** Lossless native Zlib-compressed `.plgc` / `.plgclib` format alongside full interchange with **Logicly** (`.logicly`, `.logiclylib`, `.logiclyx`), **Logisim** (`.circ`), **HNeemann Digital** (`.dig`), **CircuitVerse** (`.cdd`, `.cv`), **SimcirJS** (`.simcir`), and standard **XML**—with **13 Windows file associations**.
+- **Custom IC Packaging & Precision Canvas:** Encapsulate any sub-schematic into a reusable IC registered in the Component Catalog. Route wires with smooth Bezier splines or strict **90° orthogonal CAD paths**, interactive waypoints, arrow-key nudging, magnetic pin snapping, and **2× High-DPI PNG** export.
+- **Streamlined Workspace & Dark/Light Themes:** Clean, distraction-free interface with instant Dark, Light, and System theme switching (`Ctrl+T`), live Component Inspector, multiline schematic labels, and undo/redo history.
+- **Defender-Friendly Inno Setup 6 Distribution:** Ships with a hardened 64-bit Inno Setup installer that installs directly without `%TEMP%` dropper heuristics, alongside a standalone portable executable verified for byte-for-byte `app.asar` parity.
 
 ---
 
 ## Workspace Showcase
 
-<p align="center">
-  <img src="./assets/readme/showcase.png" width="100%" alt="ProLogic Dark Mode Workspace Showcase" style="border-radius: 6px;">
-</p>
+<div align="center">
+<img src="./assets/readme/showcase.png" alt="ProLogic Dark Mode Workspace — 4-Bit Asynchronous Ripple Counter with Hex Display" width="100%" />
+</div>
 
-> **Live Circuit Canvas in Action**: ProLogic running in dark theme featuring active curved and custom wire routing with interactive waypoints, live signal propagation (`HIGH 1` in neon cyan, `LOW 0` in slate) in the center "4-Bit Asynchronous Ripple Counter with Hex Display", searchable Component Catalog on the left, and real-time Component Inspector with pin analysis on the right.
+> **Live Circuit Canvas in Action:** ProLogic running in dark theme displaying the *4-Bit Asynchronous Ripple Counter with Hex Display*, with live signal propagation (`HIGH 1` in neon cyan, `LOW 0` in slate), searchable Component Catalog, real-time Component Inspector, and toolbar hooks for Truth Tables and Boolean Math.
 
 ---
 
-## Core Features
+## What's New in `v1.1.0`
 
-### <img src="./assets/readme/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="Simulation Engine" /> Discrete 3-Valued Simulation Engine
-* **Tri-State Logic**: Native support for **HIGH** (`1`), **LOW** (`0`), and **High-Impedance** (`Hi-Z` / Undefined) across every gate, wire, and bus terminal.
-* **Event-Driven Propagation**: High-throughput queue propagation handles asynchronous and synchronous circuits at a smooth 60 FPS without UI hitching.
-* **Tri-State Bus Contention Resolution**: Automatically models multi-driver contention, resolving pull-ups, floating buses, and multi-source conflicts.
-* **Oscillation Damping & Memory Latches**: Sub-cycle damping prevents infinite oscillation in cross-coupled feedback loops, enabling stable SR flip-flops, master-slave registers, and sequential RAM units.
+See the full history in [`CHANGELOG.md`](CHANGELOG.md) and the release guide in [`docs/releases/v1.1.0.md`](docs/releases/v1.1.0.md).
 
-### <img src="./assets/readme/icons/arrows-rotate.svg" width="27" height="27" align="absmiddle" alt="CAD Interoperability" /> Universal CAD Interoperability
-* **Native Deflate Format (`.plgc` / `.plgclib`)**: Lossless, Zlib deflate-compressed circuit files preserving orthogonal waypoints, component rotations, and typography.
-* **Logicly Full Compatibility**: Seamlessly open, edit, and save `.logicly`, `.logiclylib`, and uncompressed `.logiclyx` / `.xml` files.
-* **Multi-Format Import Translators**: Native netlist parsers for **Logisim** (`.circ`), **Digital** (`.dig`), **CircuitVerse** (`.cdd`, `.cv`), and **SimcirJS** (`.simcir`).
-* **OS File Associations**: Double-click any registered logic file directly from Windows Explorer to open it inside ProLogic.
+- **Truth Table Generator (`Ctrl+Shift+T`):** Added exhaustive binary/ternary evaluation, selection-aware sub-network scoping, live active-row sync, click-to-apply rows, safety guard (`N ≤ 10` / 1,024 rows), formula headers, and 5 export formats.
+- **Boolean Mathematics Workbench (`Ctrl+Shift+M`) & Formula Viewer (`Ctrl+Shift+F`):** Added the 4-syntax **Omni-Parser**, multi-equation synthesizer, barycentric DAG layout with **Insert** / **Replace Entire Canvas** and auto `fitView`, multi-pass algebraic simplifier, and optional textbook gate notes.
+- **Hardened Inno Setup 6 Packaging:** Replaced the default NSIS self-extracting installer with Inno Setup 6 ([`scripts/installer.iss`](scripts/installer.iss)), PE `VERSIONINFO` hardening, 13 `Root: HKA` file associations, SHA-256 + RFC 3161 signing scripts, and a unified parity validator ([`scripts/build-releases.ps1`](scripts/build-releases.ps1)).
+- **Canvas & Symbol Upgrades:** Added arrow-key component & waypoint nudging, subset-aware `zoomToFit`, and a redesigned pear-shaped **Light Bulb** vector symbol with screw base, filament coil, and light/dark export fidelity.
+- **Streamlined UI & Expanded QA:** Removed the redundant Simple/Pro mode toggle and duplicate overflow entries; expanded automated coverage from **134** to **273 passing tests across 19 suites** with a Windows/Ubuntu GitHub Actions CI matrix.
 
-### <img src="./assets/readme/icons/puzzle-piece.svg" width="25" height="25" align="absmiddle" alt="Custom IC Lifecycle" /> Custom IC Lifecycle & Catalog Management
-* **Subcircuit Packaging**: Encapsulate any arbitrary schematic sub-graph into a reusable black-box IC with custom input/output pinouts and names.
-* **Dynamic Catalog Addition**: Packaged ICs are dynamically registered into the Component Catalog for unlimited drag-and-drop reuse.
-* **Full Lifecycle Operations**: Hover delete controls, context menu unregistering, and clean metadata cleanup without document corruption.
-* **Built-in Standard ICs**: Factory-configured D Flip-Flop, JK Flip-Flop, T Flip-Flop, SR Flip-Flop, and 4-Bit Hexadecimal Display.
+---
 
-### <img src="./assets/readme/icons/bezier-curve.svg" width="25" height="25" align="absmiddle" alt="Orthogonal Routing" /> Orthogonal 90° Wire Routing & Snapping
-* **Dual Routing Engine**: Toggle seamlessly between natural smooth cubic Bezier splines and strict 90° orthogonal CAD wire paths.
-* **Interactive Waypoints**: Click and drag any wire segment to introduce right-angle bends; double-click a waypoint to straighten and remove it.
-* **Magnetic Pin Snapping**: Precision terminal snapping ensures error-free wiring even at high zoom levels.
+## Truth Table Generator
 
-### <img src="./assets/readme/icons/image.svg" width="18" height="18" align="absmiddle" alt="Schematic Export" /> High-DPI Schematic Export
-* **Vector-to-Raster Pipeline**: Export publication-grade **High-DPI PNG** schematics directly from the Save As dialog or command menu.
-* **Sanitized Outputs**: Automatically eliminates selection borders, rotation rings, hover handles, and canvas grid artifacts from the exported schematic.
-* **Theme-Aware Color Resolution**: Exports schematics with resolved colors optimized for dark and light academic publications.
+Open anytime with **`Ctrl+Shift+T`** or via **Truth Table** in the top command bar.
 
-### <img src="./assets/readme/icons/windows.svg" width="18" height="18" align="absmiddle" alt="Desktop Interface" /> Modern & Responsive Desktop Interface
-* **Clean Desktop Styling**: Clean, focused interface featuring subtle elevation shadows, clear typography, and rounded controls.
-* **Fluid Infinite Canvas**: 60 FPS panning with focal-center stability math and normalized pinch/wheel zoom acceleration.
-* **Dynamic Theme Switching**: Real-time toggling between Dark, Light, and System themes.
-* **Rich Text Formatting**: In-place typographic canvas labels with customizable font size, weight, alignment, and theme-synchronized colors.
+| Capability | Details |
+| :--- | :--- |
+| **Auto I/O Detection** | Identifies Toggle Switches, Push Buttons, unconnected inputs, Light Bulbs, and decomposes 4-bit Hex Displays into individual bit columns |
+| **Selection-Aware Scope** | Isolate any selected sub-network; incoming external wires are mapped as boundary inputs without mutating the live canvas |
+| **Binary & Ternary Solving** | Evaluates complete $2^N$ `{0, 1}` tables and supports $3^N$ `{0, 1, Hi-Z}` ternary solving in the analysis engine |
+| **Live Canvas Sync** | Highlights the row matching the live circuit state; clicking a row injects those input values into the running simulation |
+| **Safety Guard** | Caps interactive evaluation at **10 inputs (1,024 rows)** to prevent UI freezes on large netlists |
+| **Multi-Format Export** | One-click copy for **Markdown**, **CSV (RFC 4180)**, and **LaTeX (`tabular`)**, plus **ASCII** and **HTML** serializers |
+
+---
+
+## Boolean Mathematics Workbench
+
+Open anytime with **`Ctrl+Shift+M`** (synthesizer) or **`Ctrl+Shift+F`** (clean formula viewer).
+
+### 4 Supported Syntaxes & Omni-Parser
+
+The **Omni-Parser** automatically accepts any of the 4 paradigms—or mixed expressions in a single line—without changing modes:
+
+| Syntax | Description | Example |
+| :--- | :--- | :--- |
+| **`engineering`** | Standard textbook Boolean algebra | `Y = A * B + C * (A ^ B)'` |
+| **`c_bitwise`** | C/embedded programming bitwise operators | `Y = (A & B) | (C & ~(A ^ B))` |
+| **`lexical_english`** | Word-based logic operators | `Y = (A AND B) OR (C AND NOT (A XOR B))` |
+| **`prefix`** | Functional prefix calls | `Y = OR(AND(A, B), AND(C, NOT(XOR(A, B))))` |
+
+### Key Capabilities
+- **Multi-Equation Systems:** Separate outputs with semicolons or newlines (`Sum = A ^ B ^ Cin; Cout = (A * B) + (Cin * (A ^ B))`).
+- **Barycentric DAG Layout:** Places components in compact, non-overlapping stages (`stageSpacingX: 140`, `gateSpacingY: 75`) with automatic `fitView` framing.
+- **Gradual Textbook Math Notes:** Optionally places step-by-step `LabelCircuit` annotations centered underneath switches, gates, and outputs.
+- **Multi-Pass Algebraic Simplifier:** Applies **Idempotence**, **Identity & Dominance**, **Complement**, **Double Negation**, **Absorption**, **Elimination/Redundancy**, **XOR Cancellation**, and constant propagation.
+- **Educational Syntax Hints:** Clear inline validation messages guide users when expressions have unbalanced parentheses, stray operators, or invalid prefix calls.
 
 ---
 
 ## System Architecture
 
-ProLogic is structured around three decoupled, high-cohesion subsystems:
+<div align="center">
+<img src="./assets/readme/workflow.png" alt="ProLogic Architecture — Simulation Engine Core, Symbolic & Truth Engine, and Electron CAD Workbench" width="100%" />
+</div>
 
-```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              PROLOGIC RUNTIME                               │
-├─────────────────────────┬─────────────────────────┬─────────────────────────┤
-│    Simulation Core      │   CAD Interoperability  │    Vector Workbench     │
-├─────────────────────────┼─────────────────────────┼─────────────────────────┤
-│ • 3-Valued Multi-Logic  │ • Native Deflate (.plgc)│ • 60 FPS Vector Canvas  │
-│ • Event Propagation     │ • Logicly XML Importer  │ • 90° Orthogonal Wires  │
-│ • Bus Contention Solver │ • Logisim & Digital     │ • Dynamic Inspector     │
-│ • Feedback Damping      │ • CircuitVerse & Simcir │ • 2x High-DPI Exporter  │
-└─────────────────────────┴─────────────────────────┴─────────────────────────┘
-```
-
-1. **Simulation Engine Core**: Pure TypeScript logic engine operating independently of DOM or Canvas APIs. It tracks internal signal states, schedules event queues, resolves tri-state buses, and propagates values across complex feedback loops.
-2. **Universal CAD Interoperability Layer**: Multi-adapter translation layer capable of parsing XML, JSON, and binary deflate formats into standard ProLogic topological netlists.
-3. **Vector Desktop Workbench**: Responsive Electron/Chromium UI layer featuring an interactive SVG/HTML5 canvas, reactive component inspector, customizable catalog, and high-DPI export pipelines.
+1. **Simulation Engine Core (`src/simulation/`):** Pure TypeScript 3-valued engine decoupled from the DOM—handles event propagation, tri-state bus resolution, and feedback damping.
+2. **Analysis & Math Engine (`src/simulation/analysis/`):** Automated I/O boundary isolation, truth table solver, recursive-descent Omni-Parser, algebraic simplifier, and barycentric netlist synthesizer.
+3. **Electron CAD Workbench (`src/electron/`, `src/ui/`, `src/io/`):** Multi-format CAD translator, custom IC packaging, vector canvas with 90° orthogonal routing, Dark/Light themes, and 2× High-DPI export.
 
 ---
 
 ## Supported Formats
 
-| Format | Extension | Open | Save / Export | Storage Type | Compatibility Details |
+| Format | Extension(s) | Open | Save / Export | Storage | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **ProLogic Circuit (Native)** | `.plgc` | **Yes** | **Yes (Default)** | Binary Deflate | Lossless native circuit format with orthogonal waypoints & ICs |
-| **ProLogic IC Library** | `.plgclib` | **Yes** | **Yes** | Binary Deflate | Packaged reusable custom integrated circuit collection |
-| **ProLogic Uncompressed** | `.plgcx` | **Yes** | **Yes** | XML Text | Human-readable raw XML document for Git version control |
-| **ProLogic Uncompressed Lib**| `.plgclibx`| **Yes** | **Yes** | XML Text | Human-readable raw XML IC library |
-| **PNG Schematic Image** | `.png` | - | **Yes** | 2x High-DPI | High-resolution publication raster schematic export |
-| **Logicly Circuit** | `.logicly` | **Yes** | **Yes** | Binary Deflate | Lossless two-way interchange with Logicly v1.0–v1.3 |
-| **Logicly IC Library** | `.logiclylib`| **Yes** | **Yes** | Binary Deflate | Full interchange with Logicly custom package libraries |
-| **Logicly Uncompressed** | `.logiclyx` | **Yes** | **Yes** | XML Text | Standard Logicly XML schema |
-| **Logisim Circuit** | `.circ` | **Yes** | - | XML Text | Auto-translates geometric wires, gates, and pin nets |
-| **Digital Circuit** | `.dig` | **Yes** | - | XML Text | Auto-translates HNeemann Digital CAD circuits |
-| **CircuitVerse Document** | `.cdd`, `.cv`| **Yes** | - | JSON Text | Graph solver resolves scope elements and wire connections |
-| **SimcirJS Circuit** | `.simcir` | **Yes** | - | JSON Text | Auto-extracts devices and connector topologies |
-| **Universal XML Circuit** | `.xml` | **Yes** | **Yes** | XML Text | Open standard interchange format |
+| **ProLogic Native** | `.plgc` / `.plgclib` | Yes | **Yes (Default)** | Binary Deflate | Lossless native circuits & custom IC libraries |
+| **ProLogic XML** | `.plgcx` / `.plgclibx` | Yes | Yes | XML Text | Human-readable uncompressed format for Git |
+| **PNG Schematic** | `.png` | — | Yes | 2× High-DPI | Sanitized dark/light publication raster export |
+| **Logicly** | `.logicly` / `.logiclylib` / `.logiclyx` | Yes | Yes | Deflate / XML | Two-way compatibility with Logicly v1.0–v1.3 |
+| **Logisim** | `.circ` | Yes | — | XML Text | Translates gates, pins, and geometric wires |
+| **HNeemann Digital** | `.dig` | Yes | — | XML Text | Imports digital schematic netlists |
+| **CircuitVerse** | `.cdd` / `.cv` | Yes | — | JSON Text | Graph solver for scopes & wire topologies |
+| **SimcirJS** | `.simcir` | Yes | — | JSON Text | Maps devices and connector topologies |
+| **Universal XML** | `.xml` | Yes | Yes | XML Text | Open standard interchange format |
 
 ---
 
 ## Component Catalog
 
-ProLogic includes **22+ built-in logic primitives, controls, and instruments**:
+**22+ built-in logic primitives, controls, instruments, and sequential ICs:**
 
-```text
-  LOGIC GATES          CONTROLS           DISPLAYS / PROBES      MEMORY & ICs
-  ───────────          ────────           ─────────────────      ────────────
-  [AND] Gate           Toggle Switch      Light Bulb (LED)       D Flip-Flop
-  [OR]  Gate           Push Button        4-Bit Hex Display      JK Flip-Flop
-  [NOT] Inverter       Clock Generator                           T Flip-Flop
-  [NAND] Gate          Constant VCC (+5V)                        SR Flip-Flop
-  [NOR] Gate           Constant GND (0V)                         Tri-State Bus
-  [XOR] Gate                                                     Custom User ICs
-  [XNOR] Gate
-  [Buffer] Gate
-  [Tri-State] Buffer
-```
-
-* **Typographic Labels**: Full multiline canvas annotations with real-time text synchronization, custom typography scaling (`12px` to `48px`), alignment, and color selection.
-* **Component Inspector**: Real-time property inspection showing input/output pin counts, wire connections, signal levels (`HIGH 1`, `LOW 0`, `Hi-Z`), and waypoint coordinates.
+| Category | Components |
+| :--- | :--- |
+| **Logic Gates** | `AND`, `OR`, `NOT`, `NAND`, `NOR`, `XOR`, `XNOR`, `Buffer`, `Tri-State Buffer` |
+| **Controls** | `Toggle Switch`, `Push Button`, `Clock Generator`, `Constant VCC (+5V)`, `Constant GND (0V)` |
+| **Displays & Probes** | `Light Bulb (LED)`, `4-Bit Hex Display` |
+| **Sequential & Buses** | `D Flip-Flop`, `JK Flip-Flop`, `T Flip-Flop`, `SR Flip-Flop`, `Tri-State Bus` |
+| **Annotations & Custom** | Multiline `Text Labels` (`12px–48px`), packaged **Custom User ICs** |
 
 ---
 
 ## Keyboard Shortcuts
 
-| Shortcut | Context | Action |
-| :--- | :--- | :--- |
-| `Ctrl + N` | Global | Create a new blank circuit canvas |
-| `Ctrl + O` | Global | Open circuit document (`.plgc`, `.logicly`, `.circ`, etc.) |
-| `Ctrl + S` | Global | Save circuit to current file (prompts `.plgc` if untitled) |
-| `Ctrl + Shift + S` | Global | Save As (Universal CAD formats or High-DPI PNG) |
-| `Ctrl + Z` | Canvas | Undo last circuit mutation or wiring step |
-| `Ctrl + Y` | Canvas | Redo previous undone action |
-| `Ctrl + C` | Selection | Copy selected components and wires to clipboard |
-| `Ctrl + V` | Canvas | Paste clipboard components at cursor offset |
-| `Del` / `Backspace` | Selection | Delete selected components or wires |
-| `Ctrl + A` | Canvas | Select all components and wires |
-| `R` | Component | Rotate selected component 90° clockwise |
-| `Space` | Global | Toggle simulation Play / Pause |
-| `Space + Drag` | Canvas | Pan canvas viewport freely |
-| `Right-Click Drag` | Canvas | Alternate one-handed canvas viewport pan |
-| `Wheel` / `Pinch` | Canvas | Smooth zoom centered on mouse cursor |
-| `Shift + F` | Canvas | Zoom to fit entire circuit schematic |
-| `Ctrl + 0` | Canvas | Reset zoom scale to 100% (1:1 pixel mapping) |
-| `Ctrl + T` | Global | Cycle theme (Dark <img src="./assets/readme/icons/arrow-right.svg" width="11" height="11" align="absmiddle" alt="to" /> Light <img src="./assets/readme/icons/arrow-right.svg" width="11" height="11" align="absmiddle" alt="to" /> System) |
-| `Ctrl + I` | Global | Toggle Component Properties Inspector |
-| `Double-Click Component` | Canvas | Open and focus Component Properties |
-| `Double-Click Wire` | Wire | Insert an interactive 90° routing waypoint |
-| `Double-Click Point`| Waypoint | Remove waypoint and straighten wire segment |
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + N` / `Ctrl + O` | New circuit / Open circuit file |
+| `Ctrl + S` / `Ctrl + Shift + S` | Save (`.plgc`) / Save As (CAD formats or 2× PNG) |
+| **`Ctrl + Shift + T`** | **Open Truth Table Generator** |
+| **`Ctrl + Shift + M`** | **Open Boolean Mathematics Workbench** |
+| **`Ctrl + Shift + F`** | **Open Circuit Logic Formula Viewer** |
+| `Ctrl + Z` / `Ctrl + Y` | Undo / Redo (also `Ctrl + Shift + Z`) |
+| `Ctrl + X` / `C` / `V` / `A` | Cut / Copy / Paste / Select All |
+| `Arrow Keys` | Nudge selected components & internal waypoints |
+| `V` / `H` | Select tool / Pan tool |
+| `Space + Drag` / `Right-Drag` | Pan canvas viewport |
+| `Ctrl + F` / `Shift + F` / `Ctrl + 9` | Fit circuit to view |
+| `Ctrl + =` / `Ctrl + -` / `Ctrl + 0` | Zoom in / Zoom out / Reset zoom (100%) |
+| `Ctrl + B` / `Ctrl + I` | Toggle Component Palette / Properties Inspector |
+| `Ctrl + T` | Cycle theme (System → Dark → Light) |
+| `Double-Click Wire` / `Point` | Add or remove 90° routing waypoint |
+| `Esc` | Close open dialog |
+
+---
+
+## Windows Security & Packaging
+
+ProLogic uses **Inno Setup 6** ([`scripts/installer.iss`](scripts/installer.iss)) instead of default NSIS 7z-SFX stubs to avoid Microsoft Defender `%TEMP%` dropper heuristics and improve Windows 11 Smart App Control compatibility. See [`docs/SECURITY_AND_INSTALLER.md`](docs/SECURITY_AND_INSTALLER.md) for the full security architecture and code-signing runbook.
+
+```powershell
+# Compile, package Setup + Portable, sign, and verify byte-for-byte app.asar parity
+npm run dist
+
+# Or compile only the unpacked directory and Inno Setup installer
+npm run dist:dir
+npm run dist:inno
+```
+
+---
+
+## Test Suite & Quality Assurance
+
+**273 / 273 automated tests passing across 19 suites (0 failures)** — verified in CI across **Windows** and **Ubuntu Linux** (Node.js 18 & 20) plus strict TypeScript compilation (`tsc --noEmit`). See [`tests/README.md`](tests/README.md) for the full catalog.
+
+```bash
+npm test
+```
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-* [Node.js](https://nodejs.org/) (v18.0 or newer recommended)
-* [npm](https://www.npmjs.com/) (bundled with Node.js)
-
-### Clone & Install
 ```bash
 git clone https://github.com/ProCraftKRD/ProLogic.git
 cd ProLogic
-npm install
+npm ci
+npm start        # Launch desktop app in dev mode
+npm test         # Run all 273 tests across 19 suites
+npm run dist     # Build Setup + Portable v1.1.0 installers in release/
 ```
 
-### Launch Development App
-```bash
-npm start
-```
-
-### Test Suite & Quality Assurance
-Run the comprehensive test suite verifying the 3-valued simulation core, CAD parsers, document lifecycle, undo/redo history, and schematic exporters:
-```bash
-npm test
-```
-```text
-=====================================================
- ALL SUITES PASSED! Simulation Engine 100% Verified. 
- 134 / 134 tests passing across 12 test modules.
-=====================================================
-```
-
-### Package Production Binaries
-To compile TypeScript, bundle UI assets, and build Windows production executables (NSIS Installer and Portable binary):
-```bash
-npm run dist
-```
-Distribution packages are generated in the `release/` directory:
-* `release/ProLogic Setup 1.0.0.exe` — Windows NSIS Installer (Desktop & Start Menu shortcuts, file associations)
-* `release/ProLogic 1.0.0.exe` — Windows Portable Standalone executable
+**System Requirements:** Windows 10 or Windows 11 (64-bit) · 4 GB RAM minimum (8 GB recommended) · ~300 MB disk space.
 
 ---
 
-## Author & Credits
+## Release Verification
 
-ProLogic is developed with precision by **Mohammed Sabir** ([ProCraftKRD](https://github.com/ProCraftKRD)).
+| Asset | Type | Size | SHA-256 Checksum |
+| :--- | :--- | :---: | :--- |
+| **`ProLogic-Setup-1.1.0.exe`** | Inno Setup 6 Installer (x64) | 95.03 MB | `8FBBF061BC4158590CE3B4F95BC5EF13EA31482F766DC87B3637188A7EFF4699` |
+| **`ProLogic-Portable-1.1.0.exe`** | Standalone Portable (x64) | 93.42 MB | `26799476E719C6B68150E728ADD9C7A6AD289188FBDEB0A64FBE62DB28805A88` |
 
-<p align="center">
-  <a href="https://github.com/ProCraftKRD"><img src="https://img.shields.io/badge/GitHub-ProCraftKRD-181717?style=flat&logo=github&logoColor=white" alt="Mohammed Sabir on GitHub"></a>
-  &nbsp;&nbsp;
-  <a href="https://t.me/ProCraftKRD"><img src="https://img.shields.io/badge/Telegram-ProCraftKRD-26A5E4?style=flat&logo=telegram&logoColor=white" alt="Mohammed Sabir on Telegram"></a>
-</p>
+- **Bundled `app.asar` SHA-256 (100% Parity Verified):** `6439E86FF63CE1E058E9771095D3A6360654109FBA6434516D8123E224EE3245`
+- **Code Signature:** Signed (SHA-256) & RFC 3161 DigiCert-timestamped with self-signed dev cert `CN=ProLogic Development Code Signing, O=ProCraftKRD, C=US` (Thumbprint: `692529E8813A1ACBB1A88C68720232D9CF03D36A`) — note: untrusted root outside dev machines until trusted or replaced with a CA/Azure Trusted Signing certificate.
 
 ---
 
-## License
+<div align="center">
 
-This project is licensed under the [MIT License](LICENSE).
+Crafted by **Mohammed Sabir ([ProCraftKRD](https://github.com/ProCraftKRD))**
+
+[Releases](https://github.com/ProCraftKRD/ProLogic/releases/latest) &nbsp;·&nbsp;
+[Changelog](CHANGELOG.md) &nbsp;·&nbsp;
+[Issues](https://github.com/ProCraftKRD/ProLogic/issues) &nbsp;·&nbsp;
+[Telegram](https://t.me/ProCraftKRD) &nbsp;·&nbsp;
+[MIT License](LICENSE)
+
+</div>

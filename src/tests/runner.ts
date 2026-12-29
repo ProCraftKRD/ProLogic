@@ -11,6 +11,12 @@ import { runShellIntegrationTests } from './shellIntegration.test';
 import { runUniversalImporterTests } from './universalImporter.test';
 import { runLabelTests } from './label.test';
 import { runQAAuditVerificationTests } from './qaAuditVerification.test';
+import { runAnalysisTests } from './analysis.test';
+import { runUIAnalysisIntegrationTests } from './uiAnalysisIntegration.test';
+import { runTruthTableTests } from './truthTable.test';
+import { runBooleanExpressionTests } from './booleanExpression.test';
+import { runInstallerSecurityTests } from './installerSecurity.test';
+import { runLeadQaAuditTests } from './leadQaAudit.test';
 
 export interface TestResult {
   name: string;
@@ -86,6 +92,12 @@ export async function main(): Promise<void> {
   allPassed = runUniversalImporterTests() && allPassed;
   allPassed = runLabelTests() && allPassed;
   allPassed = runQAAuditVerificationTests() && allPassed;
+  allPassed = runAnalysisTests() && allPassed;
+  allPassed = runUIAnalysisIntegrationTests() && allPassed;
+  allPassed = runTruthTableTests() && allPassed;
+  allPassed = runBooleanExpressionTests() && allPassed;
+  allPassed = runInstallerSecurityTests() && allPassed;
+  allPassed = runLeadQaAuditTests() && allPassed;
 
   console.log('=====================================================');
   if (allPassed) {

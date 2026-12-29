@@ -1,6 +1,6 @@
 {
   "name": "prologic",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Next-generation digital logic simulator with complete Logicly interoperability",
   "main": "dist/electron/main.js",
   "author": "ProCraftKRD",
@@ -12,12 +12,17 @@
     "build": "npm run copy:assets && npm run build:ui && tsc",
     "test": "tsc && node dist/tests/runner.js",
     "start": "npm run build && electron dist/electron/main.js",
-    "dist": "npm run build && electron-builder --win nsis portable"
+    "dist": "powershell -ExecutionPolicy Bypass -File scripts/build-releases.ps1",
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "dist:inno": "powershell -ExecutionPolicy Bypass -File scripts/build-inno.ps1",
+    "build:inno": "powershell -ExecutionPolicy Bypass -File scripts/build-inno.ps1",
+    "cert:generate": "powershell -ExecutionPolicy Bypass -File scripts/generate-dev-cert.ps1",
+    "cert:sign": "powershell -ExecutionPolicy Bypass -File scripts/sign-release.ps1"
   },
   "build": {
     "appId": "com.prologic.simulator",
     "productName": "ProLogic",
-    "copyright": "Copyright © 2026 ProCraftKRD",
+    "copyright": "Copyright © 2026 ProCraftKRD. All rights reserved.",
     "icon": "build/icon.ico",
     "directories": {
       "output": "release"
@@ -44,22 +49,26 @@
     ],
     "win": {
       "icon": "build/icon.ico",
+      "executableName": "ProLogic",
+      "requestedExecutionLevel": "asInvoker",
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "ProLogic",
-      "uninstallDisplayName": "${productName}",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico",
-      "installerHeader": "build/installerHeader.bmp"
+    "portable": {
+      "artifactName": "ProLogic-Portable-${version}.${ext}",
+      "requestExecutionLevel": "user"
     }
   },
   "dependencies": {

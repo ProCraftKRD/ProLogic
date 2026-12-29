@@ -351,15 +351,42 @@ export class SvgExporter {
     }
 
     /* Light Bulb */
+    .bulb-glass,
     .bulb-circle {
       fill: ${theme === 'dark' ? '#182234' : '#f1f5f9'};
       stroke: ${theme === 'dark' ? '#374b6b' : '#94a3b8'};
       stroke-width: 2px;
     }
+    .bulb-base-foot {
+      fill: ${theme === 'dark' ? '#64748b' : '#94a3b8'};
+    }
+    .bulb-base-shell {
+      fill: ${theme === 'dark' ? '#475569' : '#cbd5e1'};
+      stroke: ${theme === 'dark' ? '#334155' : '#94a3b8'};
+      stroke-width: 1px;
+    }
+    .bulb-base-thread {
+      stroke: ${theme === 'dark' ? '#94a3b8' : '#64748b'};
+      stroke-width: 1px;
+      opacity: 0.7;
+    }
+    .bulb-stem {
+      fill: ${theme === 'dark' ? '#374b6b' : '#cbd5e1'};
+      opacity: 0.5;
+    }
+    .bulb-support {
+      stroke: ${theme === 'dark' ? '#64748b' : '#94a3b8'};
+      stroke-width: 1.2px;
+    }
     .bulb-filament {
       stroke: ${theme === 'dark' ? '#4b5563' : '#cbd5e1'};
-      stroke-width: 1.5px;
+      stroke-width: 1.6px;
     }
+    .bulb-highlight {
+      stroke: rgba(255, 255, 255, 0.45);
+      stroke-width: 1.4px;
+    }
+    .bulb-on .bulb-glass,
     .bulb-on .bulb-circle {
       fill: ${theme === 'dark' ? highSignalColor : '#0078d4'};
       stroke: ${theme === 'dark' ? highSignalColor : '#005a9e'};
@@ -367,6 +394,10 @@ export class SvgExporter {
     .bulb-on .bulb-filament {
       stroke: #ffffff;
     }
+    .bulb-on .bulb-support {
+      stroke: rgba(255, 255, 255, 0.7);
+    }
+    .bulb-off .bulb-glass,
     .bulb-off .bulb-circle {
       fill: ${theme === 'dark' ? '#182234' : '#f1f5f9'};
       stroke: ${theme === 'dark' ? '#374b6b' : '#94a3b8'};

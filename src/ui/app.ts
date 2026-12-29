@@ -5,7 +5,7 @@ import { LogiclyParser } from '../io/parser';
 import { ICircuit, IVariableInputCircuit, IInputCircuit, IOutputCircuit } from '../simulation/types';
 import { ClockCircuit } from '../simulation/circuits/clock';
 import { LabelCircuit } from '../simulation/circuits/annotation';
-import { SwitchCircuit } from '../simulation/circuits/controls';
+import { SwitchCircuit, PushButtonCircuit } from '../simulation/circuits/controls';
 import { LightBulbCircuit } from '../simulation/circuits/outputs';
 import { ComplexCircuit } from '../simulation/circuits/complex';
 import { XORGateCircuit, XNORGateCircuit } from '../simulation/circuits/gates';
@@ -16,6 +16,22 @@ import { UndoRedoManager, UndoState } from '../simulation/undoRedo';
 import { SettingsModel, AppSettings } from '../simulation/settings';
 import { PngExporter } from './export/pngExporter';
 import { SvgExporter } from './export/svgExporter';
+import {
+  generateTruthTable,
+  formatTruthTableAsMarkdown,
+  formatTruthTableAsCSV,
+  formatTruthTableAsLaTeX,
+  formatTruthTableAsASCII,
+  formatTruthTableAsHTML,
+  analyzeCircuitIO,
+  TruthTable,
+  synthesizeCircuitFromExpression,
+  extractBooleanExpression,
+  formatBooleanAST,
+  simplifyBooleanAST,
+  parseBooleanExpression,
+  ExtractedExpressionsResult
+} from '../simulation/analysis';
 
 export class ProLogicApp {
   private _engine: SimulationEngine;
@@ -23,6 +39,16 @@ export class ProLogicApp {
   private _interaction: InteractionManager;
   private _undoRedo: UndoRedoManager;
   private _settingsModel: SettingsModel;
+
+  // Truth Table & Boolean Mathematics Modal States
+  private _currentTruthTable: TruthTable | null = null;
+  private _truthTableModalInitialized: boolean = false;
+  private _booleanMathModalInitialized: boolean = false;
+  private _logicFormulaModalInitialized: boolean = false;
+  private _lastExtractedMathResult: ExtractedExpressionsResult | null = null;
+  private _ttScope: 'selected' | 'workspace' = 'workspace';
+  private _formulaScope: 'selected' | 'workspace' = 'workspace';
+  private _mathScope: 'selected' | 'workspace' = 'workspace';
 
   private _isPlaying: boolean = true;
   private _isAnsi: boolean = true;
@@ -567,8 +593,29 @@ export class ProLogicApp {
         return;
       }
 
+      // Truth Table Generator: Ctrl+Shift+T
+      if (isCtrlOrCmd && e.shiftKey && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault();
+        this.openTruthTableModal();
+        return;
+      }
+
+      // Boolean Math Workbench: Ctrl+Shift+M
+      if (isCtrlOrCmd && e.shiftKey && (e.key === 'm' || e.key === 'M')) {
+        e.preventDefault();
+        this.openBooleanMathModal();
+        return;
+      }
+
+      // Circuit Logic Formula: Ctrl+Shift+F
+      if (isCtrlOrCmd && e.shiftKey && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
+        this.openLogicFormulaModal();
+        return;
+      }
+
       // Theme Toggle: Ctrl+T
-      if (isCtrlOrCmd && (e.key === 't' || e.key === 'T')) {
+      if (isCtrlOrCmd && !e.shiftKey && (e.key === 't' || e.key === 'T')) {
         e.preventDefault();
         const current = this._settingsModel.settings.themeMode || 'system';
         const next = current === 'system' ? 'dark' : current === 'dark' ? 'light' : 'system';
@@ -1047,6 +1094,22 @@ export class ProLogicApp {
       });
     }
 
+    // Truth Table Generator
+    const truthTableBtn = document.getElementById('btn-truth-table');
+    if (truthTableBtn) {
+      truthTableBtn.addEventListener('click', () => {
+        this.openTruthTableModal();
+      });
+    }
+
+    // Boolean Math Logic Workbench
+    const mathLogicBtn = document.getElementById('btn-math-logic');
+    if (mathLogicBtn) {
+      mathLogicBtn.addEventListener('click', () => {
+        this.openBooleanMathModal();
+      });
+    }
+
     // Command Bar Overflow Menu ("•••" More Options)
     const overflowBtn = document.getElementById('btn-commandbar-overflow');
     const overflowMenu = document.getElementById('commandbar-overflow-menu');
@@ -1519,10 +1582,12 @@ export class ProLogicApp {
     }
   }
 
-  public fitView(): void {
-    this._interaction.zoomToFit();
+  public fitView(targetComponents?: (ICircuit | string)[], showToastNotification: boolean = true): void {
+    this._interaction.zoomToFit(60, targetComponents);
     this.updateZoomDisplay();
-    this.showToast('Fit view to circuit components');
+    if (showToastNotification && !targetComponents) {
+      this.showToast('Fit view to circuit components');
+    }
   }
 
   private setupSettingsModal(): void {
@@ -3236,6 +3301,40 @@ export class ProLogicApp {
         }
       });
     });
+
+    // Setup Truth Table, Logic Formula & Boolean Math Workbench Modals
+    this.setupTruthTableModal();
+    this.setupLogicFormulaModal();
+    this.setupBooleanMathModal();
+
+    const modalTT = document.getElementById('modal-truth-table');
+    if (modalTT) {
+      modalTT.addEventListener('click', (e) => {
+        if (e.target === modalTT) modalTT.style.display = 'none';
+      });
+    }
+
+    const modalFormula = document.getElementById('modal-logic-formula');
+    if (modalFormula) {
+      modalFormula.addEventListener('click', (e) => {
+        if (e.target === modalFormula) modalFormula.style.display = 'none';
+      });
+    }
+
+    const modalMath = document.getElementById('modal-boolean-math');
+    if (modalMath) {
+      modalMath.addEventListener('click', (e) => {
+        if (e.target === modalMath) this.closeBooleanMathModal();
+      });
+    }
+
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (modalTT && modalTT.style.display !== 'none') modalTT.style.display = 'none';
+        if (modalFormula && modalFormula.style.display !== 'none') modalFormula.style.display = 'none';
+        if (modalMath && modalMath.style.display !== 'none') this.closeBooleanMathModal();
+      }
+    });
   }
 
   private handlePackageIC(): void {
@@ -3358,6 +3457,1050 @@ export class ProLogicApp {
         toast.remove();
       }, 300);
     }, durationMs);
+  }
+
+  // ============================================================================
+  // Truth Table Generator Integration
+  // ============================================================================
+
+  private setupTruthTableModal(): void {
+    if (this._truthTableModalInitialized) return;
+    this._truthTableModalInitialized = true;
+
+    const modal = document.getElementById('modal-truth-table');
+    const closeBtn = document.getElementById('btn-truth-table-close');
+    const doneBtn = document.getElementById('btn-tt-done');
+    const refreshBtn = document.getElementById('btn-tt-refresh');
+    const scopeBtn = document.getElementById('btn-tt-scope');
+    const copyMdBtn = document.getElementById('btn-tt-copy-md');
+    const copyCsvBtn = document.getElementById('btn-tt-copy-csv');
+    const copyLatexBtn = document.getElementById('btn-tt-copy-latex');
+    const copyAsciiBtn = document.getElementById('btn-tt-copy-ascii');
+    const floatingToggle = document.getElementById('tt-include-floating') as HTMLInputElement | null;
+    const ttSyntaxSelect = document.getElementById('tt-syntax-select') as HTMLSelectElement | null;
+    const openFormulaBtn = document.getElementById('btn-tt-open-formula');
+
+    const hideModal = () => {
+      if (modal) modal.style.display = 'none';
+    };
+
+    closeBtn?.addEventListener('click', hideModal);
+    doneBtn?.addEventListener('click', hideModal);
+
+    openFormulaBtn?.addEventListener('click', () => {
+      this.openLogicFormulaModal();
+    });
+
+    refreshBtn?.addEventListener('click', () => {
+      this.refreshTruthTable();
+    });
+
+    ttSyntaxSelect?.addEventListener('change', () => {
+      this.updateTruthTableFormula();
+    });
+
+    const copyFormulaBtn = document.getElementById('btn-tt-formula-copy');
+    copyFormulaBtn?.addEventListener('click', async () => {
+      const formulaText = document.getElementById('tt-formula-text');
+      const text = formulaText?.textContent?.trim();
+      if (!text || text === 'Analyzing circuit logic...' || text.startsWith('None detected')) {
+        this.showToast('No valid formula available to copy.');
+        return;
+      }
+      await this.copyTextToClipboard(text);
+      this.showToast('Logic formula copied to clipboard!');
+    });
+
+    scopeBtn?.addEventListener('click', () => {
+      if (this._ttScope === 'selected') {
+        this._ttScope = 'workspace';
+      } else {
+        if (this._interaction.selectedUids.size === 0) {
+          this.showToast('Please select components on the canvas to analyze selected logic.', 3000, 'warning');
+          return;
+        }
+        this._ttScope = 'selected';
+      }
+      this.updateTruthTableScopeUI();
+      this.refreshTruthTable();
+    });
+
+    floatingToggle?.addEventListener('change', () => {
+      this.refreshTruthTable();
+    });
+
+    const copyToClipboard = async (text: string, formatName: string) => {
+      await this.copyTextToClipboard(text);
+      this.showToast(`Truth Table copied as ${formatName}!`);
+    };
+
+    copyMdBtn?.addEventListener('click', () => {
+      if (!this._currentTruthTable || this._currentTruthTable.rowCount === 0) {
+        this.showToast('No truth table available to copy.');
+        return;
+      }
+      const md = formatTruthTableAsMarkdown(this._currentTruthTable);
+      copyToClipboard(md, 'Markdown');
+    });
+
+    copyCsvBtn?.addEventListener('click', () => {
+      if (!this._currentTruthTable || this._currentTruthTable.rowCount === 0) {
+        this.showToast('No truth table available to copy.');
+        return;
+      }
+      const csv = formatTruthTableAsCSV(this._currentTruthTable);
+      copyToClipboard(csv, 'CSV');
+    });
+
+    copyLatexBtn?.addEventListener('click', () => {
+      if (!this._currentTruthTable || this._currentTruthTable.rowCount === 0) {
+        this.showToast('No truth table available to copy.');
+        return;
+      }
+      const latex = formatTruthTableAsLaTeX(this._currentTruthTable);
+      copyToClipboard(latex, 'LaTeX');
+    });
+
+    copyAsciiBtn?.addEventListener('click', () => {
+      if (!this._currentTruthTable || this._currentTruthTable.rowCount === 0) {
+        this.showToast('No truth table available to copy.');
+        return;
+      }
+      const ascii = formatTruthTableAsASCII(this._currentTruthTable);
+      copyToClipboard(ascii, 'ASCII');
+    });
+  }
+
+  private updateTruthTableScopeUI(): void {
+    const scopeBtn = document.getElementById('btn-tt-scope');
+    const scopeLabel = document.getElementById('tt-scope-label');
+    if (!scopeBtn || !scopeLabel) return;
+    const count = this._interaction.selectedUids.size;
+    if (this._ttScope === 'selected' && count > 0) {
+      scopeBtn.classList.add('scope-selected');
+      scopeLabel.textContent = `Scope: Selected Logic (${count})`;
+    } else {
+      this._ttScope = 'workspace';
+      scopeBtn.classList.remove('scope-selected');
+      scopeLabel.textContent = 'Scope: Entire Workspace';
+    }
+  }
+
+  public openTruthTableModal(): void {
+    this.setupTruthTableModal();
+    this._ttScope = this._interaction.selectedUids.size > 0 ? 'selected' : 'workspace';
+    this.updateTruthTableScopeUI();
+    const modal = document.getElementById('modal-truth-table');
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+    this.refreshTruthTable();
+  }
+
+  public refreshTruthTable(): void {
+    const tableContainer = document.getElementById('tt-table-container');
+    const emptyState = document.getElementById('tt-empty-state');
+    const floatingToggle = document.getElementById('tt-include-floating') as HTMLInputElement | null;
+    const includeFloating = floatingToggle?.checked ?? false;
+
+    const statusInputs = document.getElementById('tt-status-inputs');
+    const statusOutputs = document.getElementById('tt-status-outputs');
+    const statusRows = document.getElementById('tt-status-rows');
+    const statusLive = document.getElementById('tt-status-live');
+    const liveText = document.getElementById('tt-live-text');
+
+    try {
+      let selectedCircuits: ICircuit[] | undefined = undefined;
+      if (this._ttScope === 'selected' && this._interaction.selectedUids.size > 0) {
+        selectedCircuits = Array.from(this._interaction.selectedUids)
+          .map((uid) => this._interaction.nodes.get(uid)?.circuit || this._engine.circuits.find((c) => c.uid === uid))
+          .filter(Boolean) as ICircuit[];
+      }
+
+      const io = analyzeCircuitIO(this._engine, { selectedCircuits });
+      if (io.inputs.length === 0 && io.outputs.length === 0) {
+        this._currentTruthTable = null;
+        this._lastExtractedMathResult = null;
+        this.updateTruthTableFormula();
+        if (emptyState) {
+          emptyState.style.display = 'flex';
+          const emptyTitle = emptyState.querySelector('.tt-empty-title');
+          const emptyDesc = emptyState.querySelector('.tt-empty-desc');
+          if (emptyTitle) {
+            emptyTitle.textContent = this._ttScope === 'selected'
+              ? 'No I/O in Current Selection'
+              : 'No Input or Output Terminals Detected';
+          }
+          if (emptyDesc) {
+            emptyDesc.innerHTML = this._ttScope === 'selected'
+              ? 'The selected components do not contain accessible input switches or output terminals. Toggle scope to <strong>Entire Workspace</strong> or select components connected to controls.'
+              : 'Place input controls (e.g. <strong>Toggle Switches</strong>, <strong>Push Buttons</strong>) and output monitors (e.g. <strong>Light Bulbs</strong>, <strong>Hex Display</strong>) connected through logic gates onto the canvas, then click Refresh.';
+          }
+        }
+        if (tableContainer) tableContainer.style.display = 'none';
+        if (statusInputs) statusInputs.textContent = '0 Inputs';
+        if (statusOutputs) statusOutputs.textContent = '0 Outputs';
+        if (statusRows) statusRows.textContent = '0 Rows';
+        if (statusLive) statusLive.style.display = 'none';
+        return;
+      }
+
+      const table = generateTruthTable(this._engine, {
+        includeFloating,
+        maxInputVariables: 12,
+        selectedCircuits
+      });
+      this._currentTruthTable = table;
+
+      // Extract and display logic formula prominently at top of Truth Table modal
+      try {
+        const mathResult = extractBooleanExpression(this._engine, { selectedCircuits });
+        this._lastExtractedMathResult = mathResult;
+        this.updateTruthTableFormula();
+      } catch {
+        this._lastExtractedMathResult = null;
+        this.updateTruthTableFormula();
+      }
+
+      if (emptyState) emptyState.style.display = 'none';
+      if (tableContainer) {
+        tableContainer.style.display = 'block';
+        tableContainer.innerHTML = '';
+      }
+
+      // Determine current live values of inputs on canvas
+      const liveInputValues: (boolean | undefined)[] = table.inputs.map((inCol) => {
+        const term = io.inputs.find((t) => t.uid === inCol.uid && t.index === inCol.index);
+        if (!term) return undefined;
+        const c = term.circuit;
+        if (c instanceof SwitchCircuit) return c.state;
+        if (c instanceof PushButtonCircuit) return c.isPressed;
+        if ('getInputAt' in c && typeof (c as any).getInputAt === 'function') {
+          const v = (c as any).getInputAt(term.index);
+          return v === true;
+        }
+        if ('getOutputAt' in c && typeof (c as any).getOutputAt === 'function') {
+          const v = (c as any).getOutputAt(term.index);
+          return v === true;
+        }
+        return undefined;
+      });
+
+      // Create table element
+      const tableElem = document.createElement('table');
+      tableElem.className = 'prologic-truth-table';
+
+      // thead
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+
+      // Index column (#)
+      const indexTh = document.createElement('th');
+      indexTh.className = 'index-header';
+      indexTh.textContent = '#';
+      headerRow.appendChild(indexTh);
+
+      for (const inCol of table.inputs) {
+        const th = document.createElement('th');
+        th.className = 'input-header';
+        th.textContent = inCol.label;
+        th.title = `Input Variable: ${inCol.label}`;
+        headerRow.appendChild(th);
+      }
+
+      for (const outCol of table.outputs) {
+        const th = document.createElement('th');
+        th.className = 'output-header';
+        th.textContent = outCol.label;
+        th.title = `Output Terminal: ${outCol.label}`;
+        headerRow.appendChild(th);
+      }
+      thead.appendChild(headerRow);
+      tableElem.appendChild(thead);
+
+      // tbody
+      const tbody = document.createElement('tbody');
+      let matchedLiveRowIndex = -1;
+      let matchedRowElement: HTMLTableRowElement | null = null;
+
+      table.rows.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+
+        // Check if this row matches the live input state on canvas
+        const isLiveMatch =
+          liveInputValues.length > 0 &&
+          row.inputValues.length === liveInputValues.length &&
+          row.inputValues.every((val, i) => {
+            const liveVal = liveInputValues[i];
+            if (val === undefined && liveVal === undefined) return true;
+            return val === liveVal;
+          });
+
+        if (isLiveMatch && matchedLiveRowIndex === -1) {
+          matchedLiveRowIndex = rIdx;
+          matchedRowElement = tr;
+          tr.classList.add('active-truth-row');
+        }
+
+        // Index cell
+        const tdIdx = document.createElement('td');
+        tdIdx.className = 'tt-cell-index';
+        tdIdx.textContent = (rIdx + 1).toString();
+        if (isLiveMatch) {
+          const badge = document.createElement('span');
+          badge.className = 'active-row-indicator';
+          badge.textContent = 'Live';
+          tdIdx.appendChild(badge);
+        }
+        tr.appendChild(tdIdx);
+
+        // Input cells
+        row.inputValues.forEach((val) => {
+          const td = document.createElement('td');
+          td.className = 'tt-cell tt-cell-input';
+          if (val === true) {
+            td.textContent = '1';
+            td.classList.add('val-high');
+          } else if (val === false) {
+            td.textContent = '0';
+            td.classList.add('val-low');
+          } else {
+            td.textContent = 'X';
+            td.classList.add('val-float');
+          }
+          tr.appendChild(td);
+        });
+
+        // Output cells
+        row.outputValues.forEach((val) => {
+          const td = document.createElement('td');
+          td.className = 'tt-cell tt-cell-output';
+          if (val === true) {
+            td.textContent = '1';
+            td.classList.add('val-high');
+          } else if (val === false) {
+            td.textContent = '0';
+            td.classList.add('val-low');
+          } else {
+            td.textContent = 'X';
+            td.classList.add('val-float');
+          }
+          tr.appendChild(td);
+        });
+
+        // Row click: apply input values to switches on canvas
+        tr.addEventListener('click', () => {
+          let changed = false;
+          for (let i = 0; i < table.inputs.length; i++) {
+            const inCol = table.inputs[i];
+            const val = row.inputValues[i];
+            const term = io.inputs.find((t) => t.uid === inCol.uid && t.index === inCol.index);
+            if (term && term.circuit instanceof SwitchCircuit && typeof val === 'boolean') {
+              term.circuit.state = val;
+              term.circuit.setOutputAt(0, val);
+              changed = true;
+            }
+          }
+          if (changed) {
+            this._engine.propagateAll();
+            this._interaction.updateDynamicVisuals();
+            this._interaction.updateWireSignals();
+            tbody.querySelectorAll('tr').forEach((r) => r.classList.remove('active-truth-row'));
+            tr.classList.add('active-truth-row');
+            if (liveText) liveText.textContent = `Applied Row #${rIdx + 1} inputs to canvas`;
+            this.showToast(`Applied Row #${rIdx + 1} inputs to canvas switches.`);
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      tableElem.appendChild(tbody);
+      if (tableContainer) {
+        tableContainer.appendChild(tableElem);
+      }
+
+      // Scroll active row into view if long table
+      if (matchedRowElement) {
+        setTimeout(() => {
+          (matchedRowElement as HTMLTableRowElement)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }, 50);
+      }
+
+      // Update status bar
+      if (statusInputs) {
+        statusInputs.textContent = `${table.inputs.length} Input${table.inputs.length === 1 ? '' : 's'}`;
+      }
+      if (statusOutputs) {
+        statusOutputs.textContent = `${table.outputs.length} Output${table.outputs.length === 1 ? '' : 's'}`;
+      }
+      if (statusRows) {
+        const base = includeFloating ? 3 : 2;
+        statusRows.innerHTML = `${table.rowCount} Rows (${base}<sup>${table.inputs.length}</sup>)`;
+      }
+      if (statusLive) {
+        if (matchedLiveRowIndex !== -1) {
+          statusLive.style.display = 'flex';
+          if (liveText) {
+            liveText.textContent = `Canvas state matches Row #${matchedLiveRowIndex + 1}`;
+          }
+        } else {
+          statusLive.style.display = 'none';
+        }
+      }
+    } catch (err: any) {
+      if (tableContainer) {
+        tableContainer.innerHTML = `<div class="tt-empty-state"><div class="tt-empty-title" style="color: #f43f5e;">Analysis Error</div><div class="tt-empty-desc">${this.escapeHtml(err?.message || 'Failed to generate truth table.')}</div></div>`;
+      }
+    }
+  }
+
+  public updateTruthTableFormula(): void {
+    const formulaText = document.getElementById('tt-formula-text');
+    const syntaxSelect = document.getElementById('tt-syntax-select') as HTMLSelectElement | null;
+    const syntax = (syntaxSelect?.value as any) || 'engineering';
+
+    if (!formulaText) return;
+
+    if (!this._lastExtractedMathResult || this._lastExtractedMathResult.expressions.length === 0) {
+      formulaText.textContent = 'None detected (place gates & outputs on canvas)';
+      return;
+    }
+
+    const formatted = this._lastExtractedMathResult.expressions.map((e) => {
+      switch (syntax) {
+        case 'c_bitwise':
+          return e.c_bitwise;
+        case 'lexical_english':
+          return e.lexical_english;
+        case 'prefix':
+          return e.prefix;
+        case 'latex':
+          return e.latex;
+        case 'engineering':
+        default:
+          return e.engineering;
+      }
+    });
+
+    formulaText.textContent = formatted.join('  ;  ');
+  }
+
+  // ============================================================================
+  // Circuit Logic Formula Integration (Dedicated & Clean-Variable Viewer)
+  // ============================================================================
+
+  private setupLogicFormulaModal(): void {
+    if (this._logicFormulaModalInitialized) return;
+    this._logicFormulaModalInitialized = true;
+
+    const modal = document.getElementById('modal-logic-formula');
+    const closeBtn = document.getElementById('btn-formula-modal-close');
+    const doneBtn = document.getElementById('btn-formula-done');
+    const refreshBtn = document.getElementById('btn-formula-refresh');
+    const scopeBtn = document.getElementById('btn-formula-scope');
+    const syntaxSelect = document.getElementById('formula-syntax-select') as HTMLSelectElement | null;
+    const copyMainBtn = document.getElementById('btn-formula-copy-main');
+    const openTTBtn = document.getElementById('btn-formula-open-tt');
+
+    const hideModal = () => {
+      if (modal) modal.style.display = 'none';
+    };
+
+    closeBtn?.addEventListener('click', hideModal);
+    doneBtn?.addEventListener('click', hideModal);
+
+    refreshBtn?.addEventListener('click', () => {
+      this.refreshLogicFormula();
+    });
+
+    syntaxSelect?.addEventListener('change', () => {
+      this.renderFormulaViewerContent();
+    });
+
+    scopeBtn?.addEventListener('click', () => {
+      if (this._formulaScope === 'selected') {
+        this._formulaScope = 'workspace';
+      } else {
+        if (this._interaction.selectedUids.size === 0) {
+          this.showToast('Please select components on the canvas to analyze selected logic.', 3000, 'warning');
+          return;
+        }
+        this._formulaScope = 'selected';
+      }
+      this.updateLogicFormulaScopeUI();
+      this.refreshLogicFormula();
+    });
+
+    copyMainBtn?.addEventListener('click', async () => {
+      const text = this.getFormattedFormulasText();
+      if (!text) {
+        this.showToast('No valid logic formula to copy.');
+        return;
+      }
+      await this.copyTextToClipboard(text);
+      this.showToast('Circuit logic formula copied to clipboard!');
+    });
+
+    openTTBtn?.addEventListener('click', () => {
+      hideModal();
+      this.openTruthTableModal();
+    });
+  }
+
+  private updateLogicFormulaScopeUI(): void {
+    const scopeBtn = document.getElementById('btn-formula-scope');
+    const scopeLabel = document.getElementById('formula-scope-label');
+    if (!scopeBtn || !scopeLabel) return;
+    const count = this._interaction.selectedUids.size;
+    if (this._formulaScope === 'selected' && count > 0) {
+      scopeBtn.classList.add('scope-selected');
+      scopeLabel.textContent = `Scope: Selected Logic (${count})`;
+    } else {
+      this._formulaScope = 'workspace';
+      scopeBtn.classList.remove('scope-selected');
+      scopeLabel.textContent = 'Scope: Entire Workspace';
+    }
+  }
+
+  public openLogicFormulaModal(): void {
+    this.setupLogicFormulaModal();
+    this._formulaScope = this._interaction.selectedUids.size > 0 ? 'selected' : 'workspace';
+    this.updateLogicFormulaScopeUI();
+
+    const modal = document.getElementById('modal-logic-formula');
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+    this.refreshLogicFormula();
+  }
+
+  public refreshLogicFormula(): void {
+    const selectedCircuits = this._formulaScope === 'selected' && this._interaction.selectedUids.size > 0
+      ? Array.from(this._interaction.selectedUids).map((id) => this._interaction.nodes.get(id)?.circuit).filter(Boolean) as any[]
+      : undefined;
+
+    try {
+      this._lastExtractedMathResult = extractBooleanExpression(this._engine, {
+        selectedCircuits
+      });
+      this.renderFormulaViewerContent();
+    } catch (err: any) {
+      const container = document.getElementById('formula-viewer-content');
+      if (container) {
+        container.innerHTML = `<div class="formula-empty"><div class="formula-empty-title" style="color: #f43f5e;">Analysis Error</div><div class="formula-empty-desc">${this.escapeHtml(err?.message || 'Failed to extract logic formula.')}</div></div>`;
+      }
+    }
+  }
+
+  private getFormattedFormulasText(): string {
+    if (!this._lastExtractedMathResult || this._lastExtractedMathResult.expressions.length === 0) {
+      return '';
+    }
+    const syntaxSelect = document.getElementById('formula-syntax-select') as HTMLSelectElement | null;
+    const syntax = (syntaxSelect?.value as any) || 'engineering';
+
+    return this._lastExtractedMathResult.expressions.map((e) => {
+      switch (syntax) {
+        case 'c_bitwise':
+          return e.c_bitwise;
+        case 'lexical_english':
+          return e.lexical_english;
+        case 'prefix':
+          return e.prefix;
+        case 'latex':
+          return e.latex;
+        case 'engineering':
+        default:
+          return e.engineering;
+      }
+    }).join('\n');
+  }
+
+  private renderFormulaViewerContent(): void {
+    const container = document.getElementById('formula-viewer-content');
+    if (!container) return;
+
+    if (!this._lastExtractedMathResult || this._lastExtractedMathResult.expressions.length === 0) {
+      container.innerHTML = `
+        <div class="formula-empty">
+          <div class="formula-empty-title">No Logic Equations Detected</div>
+          <div class="formula-empty-desc">
+            Place logic gates connected to input controls and output monitors onto the canvas, then click <strong>Refresh</strong>.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const syntaxSelect = document.getElementById('formula-syntax-select') as HTMLSelectElement | null;
+    const syntax = (syntaxSelect?.value as any) || 'engineering';
+
+    let html = '<div class="formula-cards-list">';
+    for (const expr of this._lastExtractedMathResult.expressions) {
+      let equation = expr.engineering;
+      switch (syntax) {
+        case 'c_bitwise':
+          equation = expr.c_bitwise;
+          break;
+        case 'lexical_english':
+          equation = expr.lexical_english;
+          break;
+        case 'prefix':
+          equation = expr.prefix;
+          break;
+        case 'latex':
+          equation = expr.latex;
+          break;
+      }
+
+      const bodyPart = equation.includes('=') ? equation.split('=').slice(1).join('=').trim() : equation;
+
+      html += `
+        <div class="formula-equation-card">
+          <div class="formula-equation-text">
+            <span class="formula-eq-target">${this.escapeHtml(expr.target)}</span>
+            <span class="formula-eq-equal">=</span>
+            <span class="formula-eq-body">${this.escapeHtml(bodyPart)}</span>
+          </div>
+          <button class="fluent-btn fluent-btn-compact formula-copy-single-btn" data-eq="${this.escapeHtml(equation)}" title="Copy this equation">
+            <span>Copy</span>
+          </button>
+        </div>
+      `;
+    }
+    html += '</div>';
+
+    container.innerHTML = html;
+
+    // Attach click events to individual copy buttons
+    container.querySelectorAll('.formula-copy-single-btn').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const eq = (btn as HTMLElement).dataset.eq;
+        if (eq) {
+          await this.copyTextToClipboard(eq);
+          this.showToast('Equation copied to clipboard!');
+        }
+      });
+    });
+  }
+
+  // ============================================================================
+  // Boolean Mathematics Workbench Integration
+  // ============================================================================
+
+  private setupBooleanMathModal(): void {
+    if (this._booleanMathModalInitialized) return;
+    this._booleanMathModalInitialized = true;
+
+    const modal = document.getElementById('modal-boolean-math');
+    const closeBtn = document.getElementById('btn-math-modal-close');
+    const cancelBtn = document.getElementById('btn-math-cancel');
+    const syntaxSelect = document.getElementById('math-syntax-select') as HTMLSelectElement | null;
+    const formulaInput = document.getElementById('math-formula-input') as HTMLTextAreaElement | null;
+    const optJuxtaposition = document.getElementById('math-opt-juxtaposition') as HTMLInputElement | null;
+    const optAnnotateGates = document.getElementById('math-opt-annotate-gates') as HTMLInputElement | null;
+
+    const insertBtn = document.getElementById('btn-math-insert');
+    const replaceBtn = document.getElementById('btn-math-replace');
+
+    closeBtn?.addEventListener('click', () => this.closeBooleanMathModal());
+    cancelBtn?.addEventListener('click', () => this.closeBooleanMathModal());
+
+    // Syntax dropdown change
+    syntaxSelect?.addEventListener('change', () => {
+      this.updateBooleanMathPreview();
+    });
+
+    // Live validation & educational hints update
+    formulaInput?.addEventListener('input', () => {
+      this.updateBooleanMathPreview();
+    });
+
+    const executeSynthesis = (replaceCanvas: boolean) => {
+      const expr = formulaInput?.value.trim() || '';
+      if (!expr) {
+        this.showToast('Please enter a Boolean formula to synthesize.', 3000, 'warning');
+        return;
+      }
+      const splitJuxt = true;
+      const annotateGates = optAnnotateGates?.checked ?? true;
+      const currentSyntax = (syntaxSelect?.value as any) || 'engineering';
+
+      try {
+        if (replaceCanvas) {
+          this._interaction.clear();
+          this._engine.reset();
+          this._engine.setDefaultFloatSignal(this._settingsModel.settings.defaultFloatSignal);
+          this._currentFilePath = null;
+          this.setDocumentTitle('Untitled Circuit', false);
+          this.resetSampleDropdownState();
+        }
+
+        let startX = 100;
+        let startY = 100;
+        if (!replaceCanvas && this._interaction.nodes.size > 0) {
+          let maxX = 0;
+          for (const node of this._interaction.nodes.values()) {
+            if (node.x > maxX) maxX = node.x;
+          }
+          startX = maxX + 160;
+        }
+
+        const result = synthesizeCircuitFromExpression(expr, {
+          engine: this._engine,
+          startX,
+          startY,
+          stageSpacingX: 140,
+          gateSpacingY: 75,
+          splitUppercaseJuxtaposition: splitJuxt,
+          annotateGateFormulas: annotateGates,
+          syntaxNotation: currentSyntax
+        });
+
+        this._interaction.selectedUids.clear();
+        for (const comp of result.components) {
+          const renderResult = SymbolRenderer.renderComponent(comp.circuit, this._isAnsi);
+          const node: any = {
+            circuit: comp.circuit,
+            x: comp.x,
+            y: comp.y,
+            rotation: 0,
+            renderResult
+          };
+          this._interaction.nodes.set(comp.circuit.uid, node);
+          this._interaction.selectedUids.add(comp.circuit.uid);
+        }
+
+        this._engine.propagateAll();
+        this._interaction.render();
+        this._interaction.updateDynamicVisuals();
+        this._interaction.updateWireSignals();
+
+        const opName = replaceCanvas ? 'Replace Canvas with Boolean Circuit' : 'Insert Boolean Circuit';
+        this.recordUndoSnapshot(opName);
+
+        // Automatically fit view to the imported components
+        const importedUids = result.components.map(c => c.circuit.uid);
+        this.fitView(importedUids);
+
+        const toastMsg = replaceCanvas
+          ? `Replaced canvas with ${result.components.length} components.`
+          : `Synthesized ${result.components.length} components onto canvas.`;
+        this.showToast(toastMsg);
+        this.closeBooleanMathModal();
+      } catch (err: any) {
+        this.showToast(`Synthesis Error: ${err?.message || err}`, 4000, 'warning');
+      }
+    };
+
+    insertBtn?.addEventListener('click', () => executeSynthesis(false));
+    replaceBtn?.addEventListener('click', () => executeSynthesis(true));
+  }
+
+  public closeBooleanMathModal(): void {
+    const modal = document.getElementById('modal-boolean-math');
+    const formulaInput = document.getElementById('math-formula-input') as HTMLTextAreaElement | null;
+    if (formulaInput) {
+      formulaInput.value = '';
+      this.updateBooleanMathPreview();
+    }
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  private updateBooleanMathScopeUI(): void {
+    const scopeBtn = document.getElementById('btn-math-scope');
+    const scopeLabel = document.getElementById('math-scope-label');
+    if (!scopeBtn || !scopeLabel) return;
+    const count = this._interaction.selectedUids.size;
+    if (this._mathScope === 'selected' && count > 0) {
+      scopeBtn.classList.add('scope-selected');
+      scopeLabel.textContent = `Scope: Selected Logic (${count})`;
+    } else {
+      this._mathScope = 'workspace';
+      scopeBtn.classList.remove('scope-selected');
+      scopeLabel.textContent = 'Scope: Entire Workspace';
+    }
+  }
+
+  public openBooleanMathModal(initialFormula?: string): void {
+    this.setupBooleanMathModal();
+    this._mathScope = this._interaction.selectedUids.size > 0 ? 'selected' : 'workspace';
+    this.updateBooleanMathScopeUI();
+
+    const modal = document.getElementById('modal-boolean-math');
+    const formulaInput = document.getElementById('math-formula-input') as HTMLTextAreaElement | null;
+    if (formulaInput) {
+      // Clear input so it is ALWAYS blank upon opening unless an explicit initial formula was given
+      formulaInput.value = initialFormula || '';
+    }
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+    this.updateBooleanMathPreview();
+  }
+
+  private updateBooleanMathPreview(): void {
+    const formulaInput = document.getElementById('math-formula-input') as HTMLTextAreaElement | null;
+    const optJuxtaposition = document.getElementById('math-opt-juxtaposition') as HTMLInputElement | null;
+    const syntaxSelect = document.getElementById('math-syntax-select') as HTMLSelectElement | null;
+    const currentSyntax = (syntaxSelect?.value as any) || 'engineering';
+    const indicator = document.getElementById('math-validation-indicator');
+    const hintBox = document.getElementById('math-educational-hint');
+    const hintContent = document.getElementById('math-hint-content');
+    const badge = document.getElementById('math-validation-badge');
+    const previewOutput = document.getElementById('math-preview-output');
+
+    if (!formulaInput) return;
+
+    const raw = formulaInput.value.trim();
+    if (raw === '') {
+      if (indicator) {
+        indicator.className = 'math-validation-indicator status-empty';
+        indicator.innerHTML = '<span class="math-status-icon">○</span><span class="math-status-text">Enter a Boolean formula to synthesize</span>';
+      }
+      if (hintBox) hintBox.style.display = 'none';
+      if (badge) {
+        badge.className = 'math-badge';
+        badge.textContent = 'Empty';
+      }
+      if (previewOutput) {
+        previewOutput.innerHTML = '';
+      }
+      return;
+    }
+
+    const splitJuxt = optJuxtaposition?.checked ?? true;
+    try {
+      const parsed = parseBooleanExpression(raw, { splitUppercaseJuxtaposition: splitJuxt });
+      if (indicator) {
+        indicator.className = 'math-validation-indicator status-valid';
+        indicator.innerHTML = `<span class="math-status-icon">✓</span><span class="math-status-text">Ready to synthesize (${parsed.length} equation${parsed.length === 1 ? '' : 's'})</span>`;
+      }
+      if (hintBox) hintBox.style.display = 'none';
+      if (badge) {
+        badge.className = 'math-badge badge-valid';
+        badge.textContent = `${parsed.length} Equation${parsed.length === 1 ? '' : 's'} Valid`;
+      }
+      if (previewOutput) {
+        previewOutput.innerHTML = parsed
+          .map((eq) => `<div class="math-preview-equation"><div class="math-eq-main">${this.escapeHtml(formatBooleanAST(eq.ast, currentSyntax, eq.target))}</div></div>`)
+          .join('');
+      }
+    } catch (err: any) {
+      if (indicator) {
+        indicator.className = 'math-validation-indicator status-invalid';
+        indicator.innerHTML = '<span class="math-status-icon">⚠</span><span class="math-status-text">Syntax incomplete or invalid</span>';
+      }
+      const hint = this.getEducationalHint(raw, err?.message || 'Syntax error');
+      if (hintBox && hintContent) {
+        hintContent.textContent = hint;
+        hintBox.style.display = 'block';
+      }
+      if (badge) {
+        badge.className = 'math-badge badge-invalid';
+        badge.textContent = 'Syntax Error';
+      }
+      if (previewOutput) {
+        previewOutput.innerHTML = `<div class="math-preview-error">${this.escapeHtml(err?.message || 'Syntax error in Boolean expression.')}</div>`;
+      }
+    }
+  }
+
+  private getEducationalHint(raw: string, errorMessage: string): string {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return "💡 Hint: Type an equation like Y = A * B + C' using variables (A–Z) and operators (+, *, ^, ').";
+    }
+
+    // 1. Unbalanced parentheses
+    const openParens = (trimmed.match(/\(/g) || []).length;
+    const closeParens = (trimmed.match(/\)/g) || []).length;
+    if (openParens > closeParens) {
+      return `💡 Hint: Missing closing parenthesis ')' — you opened ${openParens} '(' but only closed ${closeParens}.`;
+    }
+    if (closeParens > openParens) {
+      return `💡 Hint: Unexpected extra closing parenthesis ')' without a matching '('.`;
+    }
+
+    // 2. Trailing binary operator at end of string
+    if (/[+\*&|^∨∧⊕·×]\s*$/i.test(trimmed)) {
+      const match = trimmed.match(/([+\*&|^∨∧⊕·×])\s*$/i);
+      const op = match ? match[1] : '+';
+      return `💡 Hint: Expected a variable after '${op}' (e.g., A ${op} B). Enter another operand.`;
+    }
+
+    // 3. Leading binary operator without left operand
+    if (/^\s*[+\*&|^∨∧⊕·×]/i.test(trimmed)) {
+      const match = trimmed.match(/^\s*([+\*&|^∨∧⊕·×])/i);
+      const op = match ? match[1] : '+';
+      return `💡 Hint: Operator '${op}' cannot start an expression without a variable before it (e.g., A ${op} B).`;
+    }
+
+    // 4. Consecutive operators (e.g., A + + B, A * * B)
+    if (/[+\*&|^∨∧⊕·×]\s*[+\*&|^∨∧⊕·×]/.test(trimmed)) {
+      return "💡 Hint: Consecutive operators detected — remove the extra operator or place a variable between them.";
+    }
+
+    // 5. Incomplete assignment (e.g., Y = )
+    if (/^[a-zA-Z0-9_]+\s*=\s*$/i.test(trimmed)) {
+      return "💡 Hint: Expected an expression after '=' (e.g., Y = A + B).";
+    }
+
+    // 6. Unexpected character (e.g., $, @, #, ?, %)
+    const invalidCharMatch = trimmed.match(/[^a-zA-Z0-9_\s\(\)\+\*&\|\^~!'=\-∨∧⊕¬·×;,\n\r]/);
+    if (invalidCharMatch) {
+      const ch = invalidCharMatch[0];
+      return `💡 Hint: Unexpected character '${ch}'. Valid operators are + (OR), * (AND), ^ (XOR), ' or ! (NOT). Circuit variables are letters A–Z.`;
+    }
+
+    // 7. Missing operand in parenthesis (e.g., (+) or (A + ))
+    if (/\(\s*[+\*&|^∨∧⊕·×]\s*\)/.test(trimmed) || /\(\s*[+\*&|^∨∧⊕·×]/.test(trimmed)) {
+      return "💡 Hint: Missing variable inside parentheses (e.g., (A + B)).";
+    }
+
+    // 8. Specific error message checks
+    if (errorMessage.toLowerCase().includes("expected ')'")) {
+      return "💡 Hint: Missing closing parenthesis ')' — check that each open '(' has a matching ')'.";
+    }
+
+    return `💡 Hint: ${errorMessage}. Valid operators are + (OR), * (AND), ^ (XOR), ' (NOT). Example: Y = A * B + C'.`;
+  }
+
+  private extractBooleanMathFromCanvas(): void {
+    const resultsContainer = document.getElementById('math-reverse-results');
+    const emptyState = document.getElementById('math-reverse-empty');
+    if (!resultsContainer || !emptyState) return;
+
+    try {
+      let selectedCircuits: ICircuit[] | undefined = undefined;
+      if (this._mathScope === 'selected' && this._interaction.selectedUids.size > 0) {
+        selectedCircuits = Array.from(this._interaction.selectedUids)
+          .map((uid) => this._interaction.nodes.get(uid)?.circuit || this._engine.circuits.find((c) => c.uid === uid))
+          .filter(Boolean) as ICircuit[];
+      }
+
+      const res = extractBooleanExpression(this._engine, { selectedCircuits });
+      this._lastExtractedMathResult = res;
+
+      if (res.expressions.length === 0) {
+        emptyState.style.display = 'flex';
+        const emptyTitle = emptyState.querySelector('.tt-empty-title');
+        const emptyDesc = emptyState.querySelector('.tt-empty-desc');
+        if (emptyTitle) {
+          emptyTitle.textContent = this._mathScope === 'selected'
+            ? 'No Outputs in Current Selection'
+            : 'No Circuit Outputs Found';
+        }
+        if (emptyDesc) {
+          emptyDesc.textContent = this._mathScope === 'selected'
+            ? 'The selected logic has no reachable outputs. Select components that include outputs or terminal gates, or toggle scope to Entire Workspace.'
+            : 'Ensure your schematic contains outputs (e.g. Light Bulbs or terminal gates) connected to input controls.';
+        }
+        resultsContainer.style.display = 'none';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      resultsContainer.style.display = 'flex';
+      resultsContainer.innerHTML = '';
+
+      for (const expr of res.expressions) {
+        const card = document.createElement('div');
+        card.className = 'math-extracted-card';
+
+        // Header with target name
+        const header = document.createElement('div');
+        header.className = 'math-card-header';
+        header.innerHTML = `
+          <span class="math-target-badge">Output: ${this.escapeHtml(expr.target)}</span>
+          <span style="font-size: 11px; color: var(--text-muted);">Algebraically Simplified</span>
+        `;
+        card.appendChild(header);
+
+        // Notation grid showing the 4 standard human syntaxes
+        const grid = document.createElement('div');
+        grid.className = 'math-notation-grid';
+
+        const notations: Array<{ label: string; text: string; full: string }> = [
+          { label: 'Engineering', text: expr.engineering, full: expr.engineering },
+          { label: 'C Bitwise', text: expr.c_bitwise, full: expr.c_bitwise },
+          { label: 'Lexical English', text: expr.lexical_english, full: expr.lexical_english },
+          { label: 'Prefix', text: expr.prefix, full: expr.prefix },
+          { label: 'LaTeX', text: expr.latex, full: expr.latex }
+        ];
+
+        for (const notat of notations) {
+          const row = document.createElement('div');
+          row.className = 'math-notation-row';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'notation-type-label';
+          labelSpan.textContent = notat.label;
+
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'notation-code';
+          codeSpan.textContent = notat.full;
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'fluent-btn fluent-btn-compact btn-notation-copy';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', async () => {
+            await this.copyTextToClipboard(notat.full);
+            copyBtn.textContent = 'Copied ✓';
+            copyBtn.classList.add('fluent-btn-accent');
+            setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+              copyBtn.classList.remove('fluent-btn-accent');
+            }, 1500);
+          });
+
+          row.appendChild(labelSpan);
+          row.appendChild(codeSpan);
+          row.appendChild(copyBtn);
+          grid.appendChild(row);
+        }
+
+        card.appendChild(grid);
+        resultsContainer.appendChild(card);
+      }
+    } catch (err: any) {
+      emptyState.style.display = 'flex';
+      resultsContainer.style.display = 'none';
+      this.showToast(`Extraction error: ${err?.message || err}`, 4000, 'warning');
+    }
+  }
+
+  private async copyTextToClipboard(text: string): Promise<void> {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+    } catch (err: any) {
+      console.error('Failed to copy to clipboard', err);
+    }
+  }
+
+  private escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   public showAlertModal(message: string, title: string = 'Cannot Create Integrated Circuit'): void {

@@ -2402,25 +2402,59 @@ kbd {
 }
 
 /* Light Bulb */
+.lightbulb-component .bulb-glass,
 .lightbulb-component .bulb-circle {
   fill: #182234;
   stroke: #374b6b;
   stroke-width: 2px;
   transition: fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
 }
-.lightbulb-component .bulb-filament {
-  stroke: #4b5563;
-  stroke-width: 1.5px;
+.lightbulb-component .bulb-base-foot {
+  fill: #64748b;
+  transition: fill 0.15s ease;
+}
+.lightbulb-component .bulb-base-shell {
+  fill: #475569;
+  stroke: #334155;
+  stroke-width: 1px;
+}
+.lightbulb-component .bulb-base-thread {
+  stroke: #94a3b8;
+  stroke-width: 1px;
+  opacity: 0.7;
+}
+.lightbulb-component .bulb-stem {
+  fill: #374b6b;
+  opacity: 0.5;
+}
+.lightbulb-component .bulb-support {
+  stroke: #64748b;
+  stroke-width: 1.2px;
   transition: stroke 0.15s ease;
 }
+.lightbulb-component .bulb-filament {
+  stroke: #4b5563;
+  stroke-width: 1.6px;
+  transition: stroke 0.15s ease, filter 0.15s ease;
+}
+.lightbulb-component .bulb-highlight {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1.4px;
+}
+.lightbulb-component.bulb-on .bulb-glass,
 .lightbulb-component.bulb-on .bulb-circle {
   fill: var(--signal-high, #00f5d4);
   stroke: var(--signal-high, #00f5d4);
-  filter: drop-shadow(0 0 12px var(--signal-high, #00f5d4));
+  filter: drop-shadow(0 0 14px var(--signal-high, #00f5d4));
 }
 .lightbulb-component.bulb-on .bulb-filament {
   stroke: #ffffff;
+  filter: drop-shadow(0 0 3px #ffffff);
 }
+.lightbulb-component.bulb-on .bulb-support {
+  stroke: rgba(255, 255, 255, 0.75);
+}
+.lightbulb-component.bulb-off .bulb-glass,
 .lightbulb-component.bulb-off .bulb-circle {
   fill: #182234;
   stroke: #374b6b;
@@ -2428,6 +2462,7 @@ kbd {
 }
 .lightbulb-component.bulb-off .bulb-filament {
   stroke: #4b5563;
+  filter: none;
 }
 
 /* Push Button */
@@ -3296,6 +3331,28 @@ kbd {
 }
 
 /* Light Bulb */
+[data-theme="light"] .lightbulb-component .bulb-base-foot {
+  fill: #94a3b8 !important;
+}
+
+[data-theme="light"] .lightbulb-component .bulb-base-shell {
+  fill: #cbd5e1 !important;
+  stroke: #94a3b8 !important;
+}
+
+[data-theme="light"] .lightbulb-component .bulb-base-thread {
+  stroke: #64748b !important;
+}
+
+[data-theme="light"] .lightbulb-component .bulb-stem {
+  fill: #cbd5e1 !important;
+}
+
+[data-theme="light"] .lightbulb-component .bulb-support {
+  stroke: #94a3b8 !important;
+}
+
+[data-theme="light"] .lightbulb-component.bulb-off .bulb-glass,
 [data-theme="light"] .lightbulb-component.bulb-off .bulb-circle {
   fill: #f1f5f9 !important;
   stroke: #94a3b8 !important;
@@ -3304,20 +3361,25 @@ kbd {
 }
 
 [data-theme="light"] .lightbulb-component.bulb-off .bulb-filament {
-  stroke: #cbd5e1 !important;
-  stroke-width: 1.5px !important;
+  stroke: #94a3b8 !important;
+  stroke-width: 1.6px !important;
 }
 
+[data-theme="light"] .lightbulb-component.bulb-on .bulb-glass,
 [data-theme="light"] .lightbulb-component.bulb-on .bulb-circle {
   fill: #0078d4 !important;
   stroke: #005a9e !important;
   stroke-width: 2px !important;
-  filter: drop-shadow(0 0 12px rgba(0, 120, 212, 0.8)) !important;
+  filter: drop-shadow(0 0 14px rgba(0, 120, 212, 0.85)) !important;
 }
 
 [data-theme="light"] .lightbulb-component.bulb-on .bulb-filament {
   stroke: #ffffff !important;
-  stroke-width: 1.5px !important;
+  stroke-width: 1.6px !important;
+}
+
+[data-theme="light"] .lightbulb-component.bulb-on .bulb-support {
+  stroke: rgba(255, 255, 255, 0.8) !important;
 }
 
 [data-theme="light"] .lightbulb-component .bulb-lead {
@@ -3531,5 +3593,1221 @@ kbd {
 .color-swatch-btn:hover {
   transform: scale(1.15);
 }
+
+/* ==========================================================================
+   Truth Table Generator & Boolean Math Workbench Modals
+   ========================================================================== */
+
+.truth-table-modal-dialog {
+  width: 820px;
+  max-width: 95vw;
+  max-height: 88vh;
+}
+
+.boolean-math-modal-dialog {
+  width: 620px;
+  max-width: 95vw;
+  max-height: 88vh;
+}
+
+/* Modal Sub-Toolbar (Inside Truth Table & Math Workbench) */
+.modal-subtoolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px;
+  background: rgba(0, 0, 0, 0.22);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-subtoolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modal-subtoolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-subtoolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-divider);
+  margin: 0 4px;
+}
+
+.tt-floating-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tt-floating-toggle-label input[type="checkbox"] {
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+/* Truth Table Modal Body & Scroll Container */
+.truth-table-modal-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  min-height: 320px;
+  position: relative;
+}
+
+.truth-table-scroll-container {
+  overflow: auto;
+  flex: 1;
+  max-height: 56vh;
+}
+
+/* Truth Table Extracted Boolean Formula Card & Banner */
+.tt-formula-card {
+  margin: 12px 14px 14px 14px;
+  background: var(--bg-mica-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.tt-formula-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tt-formula-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent-primary);
+}
+
+.tt-formula-copy-btn {
+  padding: 2px 8px;
+  font-size: 11px;
+  height: 24px;
+  gap: 4px;
+}
+
+.tt-formula-body {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tt-formula-item {
+  display: flex;
+  align-items: center;
+}
+
+.tt-formula-code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(0, 120, 212, 0.08);
+  border: 1px solid rgba(0, 120, 212, 0.2);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+}
+
+.truth-table-formula-banner {
+  padding: 10px 14px;
+  background: var(--bg-mica-alt);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.truth-table-formula-banner .formula-label {
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin-right: 8px;
+}
+.truth-table-formula-banner .formula-code {
+  background: rgba(0, 120, 212, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Semantic Truth Table Grid */
+.prologic-truth-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 13px;
+  text-align: center;
+}
+
+.prologic-truth-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-mica-layer);
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--border-divider);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.prologic-truth-table thead th.input-header {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.prologic-truth-table thead th.output-header {
+  color: #00f5d4;
+  background: rgba(0, 245, 212, 0.08);
+}
+
+.prologic-truth-table thead th.index-header {
+  color: var(--text-muted);
+  width: 44px;
+  font-size: 11px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.prologic-truth-table tbody tr {
+  transition: background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.prologic-truth-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.prologic-truth-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prologic-truth-table td.tt-cell-index {
+  color: var(--text-muted);
+  font-size: 11px;
+  border-right: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.prologic-truth-table td.tt-cell-input {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.prologic-truth-table td.val-high {
+  color: #00f5d4;
+  font-weight: 700;
+}
+
+.prologic-truth-table td.val-low {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.prologic-truth-table td.val-float {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+/* Active Row Live Highlighting (Matches Current Canvas State) */
+.prologic-truth-table tr.active-truth-row {
+  background: rgba(0, 245, 212, 0.14) !important;
+  font-weight: 700;
+}
+
+.prologic-truth-table tr.active-truth-row td {
+  border-bottom-color: rgba(0, 245, 212, 0.35);
+}
+
+.prologic-truth-table tr.active-truth-row td.tt-cell-index {
+  color: #00f5d4;
+  position: relative;
+}
+
+.active-row-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #00f5d4;
+  color: #0f172a;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  margin-left: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
+}
+
+/* Empty State */
+.tt-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  flex: 1;
+}
+
+.tt-empty-icon {
+  color: var(--text-muted);
+  opacity: 0.45;
+  margin-bottom: 14px;
+}
+
+.tt-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.tt-empty-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 480px;
+  line-height: 1.55;
+}
+
+/* Truth Table Footer & Status Bar */
+.truth-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.tt-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.tt-badge-input {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.tt-badge-output {
+  background: rgba(0, 245, 212, 0.15);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.3);
+}
+
+.tt-badge-rows {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.tt-status-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #00f5d4;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00f5d4;
+  box-shadow: 0 0 8px #00f5d4;
+  animation: live-pulse-anim 1.8s infinite;
+}
+
+@keyframes live-pulse-anim {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.8; }
+}
+
+/* ==========================================================================
+   Boolean Math Workbench Styles
+   ========================================================================== */
+
+.boolean-math-modal-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 65vh;
+  gap: 14px;
+}
+
+.boolean-math-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.math-footer-action-group {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+
+/* Tab Switcher */
+.math-tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0 16px;
+  gap: 4px;
+}
+
+.math-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 10px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.math-tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.math-tab-btn.active {
+  color: #00f5d4;
+  border-bottom-color: #00f5d4;
+  font-weight: 600;
+  background: rgba(0, 245, 212, 0.04);
+}
+
+/* Formula Input Field */
+.math-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.math-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.math-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.math-syntax-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.math-syntax-hint code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  color: var(--text-secondary);
+}
+
+.math-formula-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 10px 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.math-formula-textarea:focus {
+  border-color: #0078d4;
+  box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.35);
+}
+
+/* Preset Chips */
+.math-chips-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.math-chips-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 5px;
+}
+
+.math-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.math-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.math-chip:hover {
+  background: rgba(0, 245, 212, 0.12);
+  border-color: rgba(0, 245, 212, 0.4);
+  color: #00f5d4;
+  transform: translateY(-1px);
+}
+
+.math-chip:active {
+  transform: translateY(0);
+}
+
+/* Preview Card */
+.math-preview-card {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.math-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.math-preview-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.math-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.badge-valid {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.badge-invalid {
+  background: rgba(244, 63, 94, 0.2);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+.math-preview-content {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 13.5px;
+}
+
+.math-preview-equation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.math-preview-equation:last-child {
+  border-bottom: none;
+}
+
+.math-eq-main {
+  color: #00f5d4;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.math-eq-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.math-preview-error {
+  color: #f43f5e;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* Synthesis Options */
+.math-options-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.math-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.math-checkbox-label input[type="checkbox"] {
+  accent-color: var(--accent-cyan);
+}
+
+.math-checkbox-label code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+}
+
+/* Section 2: Circuit to Formula (Extraction) */
+.math-reverse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.math-reverse-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.math-reverse-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.math-reverse-results-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 52vh;
+  padding-right: 4px;
+}
+
+.math-extracted-card {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.math-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 6px;
+}
+
+.math-target-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: #00f5d4;
+  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid rgba(0, 245, 212, 0.25);
+  padding: 2px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.math-notation-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.math-notation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 6px 10px;
+  gap: 10px;
+  transition: background 0.12s ease;
+}
+
+.math-notation-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.notation-type-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 95px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.notation-code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  color: var(--text-primary);
+  flex: 1;
+  word-break: break-all;
+}
+
+.btn-notation-copy {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] .prologic-truth-table thead th {
+  background: #f1f5f9;
+  border-bottom-color: rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="light"] .prologic-truth-table thead th.input-header {
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+[data-theme="light"] .prologic-truth-table thead th.output-header {
+  color: #0d9488;
+  background: rgba(13, 148, 136, 0.08);
+}
+
+[data-theme="light"] .prologic-truth-table td {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+  color: #0f172a;
+}
+
+[data-theme="light"] .prologic-truth-table td.val-high {
+  color: #0d9488;
+}
+
+[data-theme="light"] .prologic-truth-table td.val-low {
+  color: #94a3b8;
+}
+
+[data-theme="light"] .prologic-truth-table tr.active-truth-row {
+  background: rgba(13, 148, 136, 0.12) !important;
+}
+
+[data-theme="light"] .active-row-indicator {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+[data-theme="light"] .tt-formula-card {
+  background: #f8fafc;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .tt-formula-header {
+  background: rgba(0, 0, 0, 0.03);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .tt-formula-code {
+  background: rgba(13, 148, 136, 0.08);
+  border-color: rgba(13, 148, 136, 0.25);
+  color: #0f766e;
+}
+
+[data-theme="light"] .truth-table-formula-banner {
+  background: #f8fafc;
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .modal-subtoolbar,
+[data-theme="light"] .truth-table-footer,
+[data-theme="light"] .boolean-math-modal-footer,
+[data-theme="light"] .math-tab-bar {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="light"] .math-formula-textarea {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] .math-chip {
+  background: rgba(0, 0, 0, 0.04);
+  color: #334155;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="light"] .math-chip:hover {
+  background: rgba(13, 148, 136, 0.1);
+  color: #0d9488;
+  border-color: #0d9488;
+}
+
+[data-theme="light"] .math-preview-card,
+[data-theme="light"] .math-extracted-card {
+  background: #f8fafc;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .math-notation-row {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .math-eq-main {
+  color: #0d9488;
+}
+
+[data-theme="light"] .math-target-badge {
+  color: #0d9488;
+  background: rgba(13, 148, 136, 0.1);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+/* ============================================================================
+   UI Mode (Simple Mode vs Professional Mode) & CAD Analysis Ergonomics
+   ============================================================================ */
+
+/* Selection-Aware Scope Badges */
+.tt-scope-btn,
+.math-scope-btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 245, 212, 0.3);
+  background: rgba(0, 245, 212, 0.08);
+  color: #00f5d4;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.tt-scope-btn:hover,
+.math-scope-btn:hover {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: #00f5d4;
+  transform: translateY(-0.5px);
+}
+
+.tt-scope-btn.scope-selected,
+.math-scope-btn.scope-selected {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+}
+
+/* 4-Syntax Selector Dropdown in Boolean Math Workbench */
+.math-syntax-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.math-syntax-select-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.math-syntax-select {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: rgba(18, 26, 42, 0.95);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 3px 8px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  max-width: 320px;
+}
+
+.math-syntax-select:hover {
+  border-color: var(--border-accent);
+}
+
+.math-syntax-select:focus {
+  border-color: #00f5d4;
+  box-shadow: 0 0 0 2px rgba(0, 245, 212, 0.2);
+}
+
+/* Light Theme Adaptations for Scope Badges and Syntax Selector */
+
+[data-theme="light"] .tt-scope-btn,
+[data-theme="light"] .math-scope-btn {
+  background: rgba(13, 148, 136, 0.08);
+  border-color: rgba(13, 148, 136, 0.25);
+  color: #0d9488;
+}
+
+[data-theme="light"] .tt-scope-btn:hover,
+[data-theme="light"] .math-scope-btn:hover {
+  background: rgba(13, 148, 136, 0.16);
+  border-color: #0d9488;
+}
+
+[data-theme="light"] .math-syntax-select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .math-syntax-select:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+}
+
+/* ============================================================================
+   Circuit Logic Formula Modal & Equation Cards
+   ============================================================================ */
+
+.logic-formula-modal-dialog {
+  width: 720px;
+  max-width: 95vw;
+  max-height: 85vh;
+}
+
+.logic-formula-modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+
+.formula-viewer-container {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-mica-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.formula-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.formula-viewer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formula-viewer-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 245, 212, 0.15);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.3);
+}
+
+.formula-viewer-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.formula-viewer-content {
+  padding: 16px;
+  max-height: 48vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formula-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formula-equation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+}
+
+.formula-equation-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(0, 245, 212, 0.3);
+}
+
+.formula-equation-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 15px;
+}
+
+.formula-eq-target {
+  font-weight: 700;
+  color: #00f5d4;
+  letter-spacing: 0.5px;
+}
+
+.formula-eq-equal {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.formula-eq-body {
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+
+.formula-copy-single-btn {
+  font-size: 11px;
+  padding: 3px 10px;
+  height: 26px;
+}
+
+.formula-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-secondary);
+}
+
+.formula-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.formula-empty-desc {
+  font-size: 13px;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* Light Theme for Formula Viewer */
+[data-theme="light"] .formula-viewer-header {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+[data-theme="light"] .formula-viewer-badge {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0d9488;
+  border-color: rgba(13, 148, 136, 0.3);
+}
+
+[data-theme="light"] .formula-equation-card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .formula-equation-card:hover {
+  background: #f8fafc;
+  border-color: rgba(13, 148, 136, 0.4);
+}
+
+[data-theme="light"] .formula-eq-target {
+  color: #0f766e;
+}
+
+/* ============================================================================
+   Streamlined Boolean Math Workbench (Indicator & Hints)
+   ============================================================================ */
+
+.math-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  min-height: 24px;
+}
+
+.math-validation-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.math-validation-indicator.status-empty {
+  color: var(--text-muted);
+}
+
+.math-validation-indicator.status-empty .math-status-icon {
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.math-validation-indicator.status-valid {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.math-validation-indicator.status-valid .math-status-icon {
+  color: #10b981;
+  font-weight: bold;
+}
+
+.math-validation-indicator.status-invalid {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.math-validation-indicator.status-invalid .math-status-icon {
+  color: #f59e0b;
+  font-size: 13px;
+}
+
+/* Educational Hint Box */
+.math-hint-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  animation: fadeIn 0.18s ease;
+}
+
+.math-hint-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f59e0b;
+  margin-bottom: 4px;
+}
+
+.math-hint-icon {
+  font-size: 14px;
+}
+
+.math-hint-content {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Light Theme for Math Workbench Hints */
+[data-theme="light"] .math-hint-box {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+[data-theme="light"] .math-hint-header {
+  color: #d97706;
+}
+
+[data-theme="light"] .math-hint-content {
+  color: #92400e;
+}
+
 
 

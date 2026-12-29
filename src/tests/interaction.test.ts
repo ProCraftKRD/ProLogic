@@ -208,6 +208,57 @@ export function runInteractionTests(): boolean {
     assert(Math.abs(screenCenterY - containerH / 2) < 1e-6, 'Circuit center aligns with container center Y');
   });
 
+  suite.test('Zoom to Fit: Target subset component filtering', () => {
+    // 3 components: comp1 is far off at (0, 0), comp2 & comp3 are imported at (400, 300) and (540, 375)
+    const allNodes = new Map<string, { x: number; y: number; width: number; height: number }>([
+      ['c1', { x: 0, y: 0, width: 60, height: 40 }],
+      ['c2', { x: 400, y: 300, width: 60, height: 40 }],
+      ['c3', { x: 540, y: 375, width: 60, height: 40 }]
+    ]);
+
+    const targetUids = new Set(['c2', 'c3']);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    for (const [uid, n] of allNodes) {
+      if (!targetUids.has(uid)) continue;
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + n.width);
+      maxY = Math.max(maxY, n.y + n.height);
+    }
+
+    assertEqual(minX, 400, 'minX bounds only target components');
+    assertEqual(minY, 300, 'minY bounds only target components');
+    assertEqual(maxX, 600, 'maxX bounds only target components (540 + 60)');
+    assertEqual(maxY, 415, 'maxY bounds only target components (375 + 40)');
+
+    const circuitW = maxX - minX; // 200
+    const circuitH = maxY - minY; // 115
+    assertEqual(circuitW, 200, 'Target circuit width computed');
+    assertEqual(circuitH, 115, 'Target circuit height computed');
+
+    const containerW = 1000;
+    const containerH = 800;
+    const padding = 60;
+    const availableW = containerW - padding * 2; // 880
+    const availableH = containerH - padding * 2; // 680
+
+    const scaleX = availableW / circuitW; // 880 / 200 = 4.4
+    const scaleY = availableH / circuitH; // 680 / 115 = 5.91
+    const targetZoom = Math.min(2.5, Math.max(0.2, Math.min(scaleX, scaleY)));
+    assertEqual(targetZoom, 2.5, 'Target zoom clamped to 2.5 max zoom');
+
+    const centerX = minX + circuitW / 2; // 500
+    const centerY = minY + circuitH / 2; // 357.5
+    const panX = containerW / 2 - centerX * targetZoom; // 500 - 500*2.5 = -750
+    const panY = containerH / 2 - centerY * targetZoom; // 400 - 357.5*2.5 = -493.75
+
+    const screenCenterX = centerX * targetZoom + panX;
+    const screenCenterY = centerY * targetZoom + panY;
+    assert(Math.abs(screenCenterX - 500) < 1e-6, 'Target circuit centers on viewport center X');
+    assert(Math.abs(screenCenterY - 400) < 1e-6, 'Target circuit centers on viewport center Y');
+  });
+
   suite.test('Custom IC: Template registration, %custom@logic.ly fallback, and Full Adder propagation', () => {
     const customParser = createDefaultParser();
 
@@ -279,14 +330,19 @@ export function runInteractionTests(): boolean {
     assert(renderSwOn.svgContent.includes('switch-on'), 'Switch true renders switch-on class');
     assert(renderSwOn.svgContent.includes('cx="32"'), 'Switch true knob positioned at cx=32');
 
-    // LightBulb state classes
+    // LightBulb state classes & realistic incandescent bulb shape
     const bulb = new LightBulbCircuit();
     const renderBulbOff = SymbolRenderer.renderLightBulb(bulb);
     assert(renderBulbOff.svgContent.includes('bulb-off'), 'Bulb unlit renders bulb-off class');
+    assert(renderBulbOff.svgContent.includes('bulb-glass'), 'Bulb renders pear-shaped bulb-glass envelope');
+    assert(renderBulbOff.svgContent.includes('bulb-base-shell'), 'Bulb renders threaded metal socket base');
+    assert(renderBulbOff.svgContent.includes('bulb-filament'), 'Bulb renders tungsten filament coil');
+    assert(renderBulbOff.svgContent.includes('bulb-highlight'), 'Bulb renders 3D glass highlight reflection');
 
     bulb.setInputAt(0, true);
     const renderBulbOn = SymbolRenderer.renderLightBulb(bulb);
     assert(renderBulbOn.svgContent.includes('bulb-on'), 'Bulb lit renders bulb-on class');
+    assert(renderBulbOn.svgContent.includes('bulb-glass'), 'Lit bulb preserves realistic bulb envelope');
 
     // PushButton state classes and knob radius
     const btn = new PushButtonCircuit();
@@ -585,6 +641,84 @@ export function runInteractionTests(): boolean {
       const lbl = doc.circuits.get(`lbl${i}`) as any;
       assertEqual(lbl.text, expectedTexts[i], `lbl${i} text is ${expectedTexts[i]}`);
     }
+  });
+
+  suite.test('Arrow Keys & Selection Nudging: moveSelected moves components and connected waypoints with grid accuracy', () => {
+    // Mock simulation environment with 2 nodes and a curved wire
+    const engine = new SimulationEngine();
+    const sw = new SwitchCircuit();
+    const bulb = new LightBulbCircuit();
+    engine.registerCircuit(sw);
+    engine.registerCircuit(bulb);
+
+    const initialWaypoints = [{ x: 100, y: 50 }, { x: 120, y: 70 }];
+    const conn = engine.connect(sw, 0, bulb, 0, [...initialWaypoints.map(p => ({ ...p }))]);
+
+    const nodes = new Map<string, any>();
+    nodes.set(sw.uid, { circuit: sw, x: 50, y: 50, rotation: 0, renderResult: { width: 60, height: 30, jacks: [] } });
+    nodes.set(bulb.uid, { circuit: bulb, x: 200, y: 50, rotation: 0, renderResult: { width: 50, height: 50, jacks: [] } });
+
+    // Mock moveSelected handler simulating InteractionManager logic
+    const selectedUids = new Set<string>();
+    let selectedConn: any = null;
+
+    const moveSelected = (dx: number, dy: number): boolean => {
+      if (selectedUids.size === 0 && !selectedConn) return false;
+      if (selectedUids.size > 0) {
+        for (const uid of selectedUids) {
+          const node = nodes.get(uid);
+          if (node) {
+            node.x += dx;
+            node.y += dy;
+          }
+        }
+        for (const c of engine.connections) {
+          if (selectedUids.has(c.outputCircuit.uid) && selectedUids.has(c.inputCircuit.uid)) {
+            if (c.points && c.points.length > 0) {
+              for (const pt of c.points) {
+                pt.x += dx;
+                pt.y += dy;
+              }
+            }
+          }
+        }
+        return true;
+      }
+      if (selectedConn && selectedConn.points && selectedConn.points.length > 0) {
+        for (const pt of selectedConn.points) {
+          pt.x += dx;
+          pt.y += dy;
+        }
+        return true;
+      }
+      return false;
+    };
+
+    // 1. When nothing is selected, moveSelected returns false
+    assertEqual(moveSelected(15, 0), false, 'Returns false when nothing is selected');
+    assertEqual(nodes.get(sw.uid).x, 50, 'Node X unmoved');
+
+    // 2. Select single node and nudge right by 15px (ArrowRight)
+    selectedUids.add(sw.uid);
+    assertEqual(moveSelected(15, 0), true, 'Returns true when node is moved');
+    assertEqual(nodes.get(sw.uid).x, 65, 'Selected switch moved to x=65');
+    assertEqual(nodes.get(bulb.uid).x, 200, 'Unselected bulb remains at x=200');
+
+    // 3. Select both nodes and nudge down by 30px (ArrowDown x 2)
+    selectedUids.add(bulb.uid);
+    assertEqual(moveSelected(0, 30), true, 'Returns true when both nodes moved');
+    assertEqual(nodes.get(sw.uid).y, 80, 'Switch moved to y=80');
+    assertEqual(nodes.get(bulb.uid).y, 80, 'Bulb moved to y=80');
+    // Waypoints connecting both moved nodes shift in sync
+    assertEqual(conn.points![0].y, 80, 'Waypoint 0 shifted in sync with nodes (+30px)');
+    assertEqual(conn.points![1].y, 100, 'Waypoint 1 shifted in sync with nodes (+30px)');
+
+    // 4. Select wire connection only and nudge left by 10px
+    selectedUids.clear();
+    selectedConn = conn;
+    assertEqual(moveSelected(-10, 0), true, 'Returns true when wire waypoints moved');
+    assertEqual(conn.points![0].x, 90, 'Waypoint 0 shifted left by 10px to x=90');
+    assertEqual(conn.points![1].x, 110, 'Waypoint 1 shifted left by 10px to x=110');
   });
 
   return suite.report();

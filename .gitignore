@@ -16,7 +16,7 @@ dist-ssr/
 *.tsbuildinfo
 
 # Electron Packager & Release Output
-# Kept locally on disk; excluded from remote Git repository
+# Packaged binaries are built and distributed via GitHub Releases; excluded from source git
 release/
 out/
 build/win-unpacked/
@@ -50,13 +50,16 @@ $RECYCLE.BIN/
 *.sln
 *.sw?
 
-# Temporary & Scratch Files
-scratch_*
+# Temporary & Ephemeral Cache Files
 *.tmp
 *.temp
-test_assets/
-decompiled_analysis/
 __pycache__/
 *.pyc
-.agents/
-skills-lock.json
+
+# Certificates & Private Keys
+# Private keys and PFX archives are never committed; public certificates (.cer) and .gitkeep are tracked
+certs/*.pfx
+certs/*.key
+certs/*.pem
+!certs/.gitkeep
+!certs/*.cer
