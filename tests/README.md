@@ -241,6 +241,6 @@ Below is the exhaustive index of all 19 test modules located in [`src/tests/`](.
 
 ## Continuous Integration (CI)
 
-All 273 tests run on every pull request and push to `main` via GitHub Actions across **Windows** and **Ubuntu Linux** runner environments using Node.js 18 and 20.
+All 273 tests run on every pull request and push to `main` via GitHub Actions across **Windows** and **Ubuntu Linux** runner environments using Node.js 20 and 22.
 
 See workflow definition at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

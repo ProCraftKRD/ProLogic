@@ -194,7 +194,7 @@ npm run dist:inno
 
 ## Test Suite & Quality Assurance
 
-**273 / 273 automated tests passing across 19 suites (0 failures)** — verified in CI across **Windows** and **Ubuntu Linux** (Node.js 18 & 20) plus strict TypeScript compilation (`tsc --noEmit`). See [`tests/README.md`](tests/README.md) for the full catalog.
+**273 / 273 automated tests passing across 19 suites (0 failures)** — verified in CI across **Windows** and **Ubuntu Linux** (Node.js 20 & 22) plus strict TypeScript compilation (`tsc --noEmit`). See [`tests/README.md`](tests/README.md) for the full catalog.
 
 ```bash
 npm test

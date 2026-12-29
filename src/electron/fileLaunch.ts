@@ -58,7 +58,8 @@ export function extractFilePathFromArgv(argv: string[], workingDir: string = pro
       continue;
     }
 
-    const resolved = path.isAbsolute(arg) ? arg : path.resolve(workingDir, arg);
+    const isAbs = path.isAbsolute(arg) || /^[a-zA-Z]:[\\/]/.test(arg);
+    const resolved = isAbs ? arg : path.resolve(workingDir, arg);
     const ext = path.extname(arg).toLowerCase();
 
     // Check if the argument ends with a known logic extension
