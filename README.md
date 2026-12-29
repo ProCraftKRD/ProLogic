@@ -4,10 +4,13 @@
 
 <br /><br />
 
-[![Download v1.1.0](https://img.shields.io/badge/Download-v1.1.0-00b4d8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/ProCraftKRD/ProLogic/releases/latest)
-[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0f766e?style=for-the-badge)](https://github.com/ProCraftKRD/ProLogic/releases/latest)
-[![Tests](https://img.shields.io/badge/Tests-273%2F273%20Passing-15803d?style=for-the-badge)](tests/README.md)
-[![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
+<a href="https://github.com/ProCraftKRD/ProLogic/releases/latest"><img src="./assets/readme/badges/download.svg" alt="Download v1.1.0" height="34" /></a>
+&nbsp;
+<a href="https://github.com/ProCraftKRD/ProLogic/releases/latest"><img src="./assets/readme/badges/platform.svg" alt="Windows 10/11 x64" height="34" /></a>
+&nbsp;
+<a href="tests/README.md"><img src="./assets/readme/badges/tests.svg" alt="Tests 273/273" height="34" /></a>
+&nbsp;
+<a href="LICENSE"><img src="./assets/readme/badges/license.svg" alt="MIT License" height="34" /></a>
 
 <br />
 
