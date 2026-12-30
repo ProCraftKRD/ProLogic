@@ -124,6 +124,20 @@ The **Omni-Parser** automatically accepts any of the 4 paradigms—or mixed expr
 
 ---
 
+## Tech Stack
+
+Verified from [`package.json`](package.json) and [`tsconfig.json`](tsconfig.json):
+
+| Layer | Technology |
+| :--- | :--- |
+| **Language & Compiler** | TypeScript `^5.4.5` (strict mode, ES2022) |
+| **Desktop Runtime** | Electron `^40.8.0` |
+| **Bundling & Parsing** | esbuild `^0.28.2`, `fast-xml-parser` `^4.4.1`, Node.js `zlib` |
+| **Packaging & Installer** | Inno Setup 6, `electron-builder` `^26.7.0` (x64 Setup + Portable) |
+| **CI & QA** | GitHub Actions (Windows + Ubuntu, Node.js 20/22) — **273 / 273 passing tests** |
+
+---
+
 ## Supported Formats
 
 | Format | Extension(s) | Open | Save / Export | Storage | Notes |
@@ -233,7 +247,7 @@ npm run dist     # Build Setup + Portable v1.1.0 installers in release/
 
 Crafted by **Mohammed Sabir ([ProCraftKRD](https://github.com/ProCraftKRD))**
 
-[Releases](https://github.com/ProCraftKRD/ProLogic/releases/latest) &nbsp;·&nbsp;
+[Portfolio](https://procraftkrd.cc.cd/) &nbsp;·&nbsp; [Releases](https://github.com/ProCraftKRD/ProLogic/releases/latest) &nbsp;·&nbsp;
 [Changelog](CHANGELOG.md) &nbsp;·&nbsp;
 [Issues](https://github.com/ProCraftKRD/ProLogic/issues) &nbsp;·&nbsp;
 [Telegram](https://t.me/ProCraftKRD) &nbsp;·&nbsp;
